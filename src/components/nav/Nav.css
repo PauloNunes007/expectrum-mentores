@@ -185,9 +185,9 @@
 .theme-toggle__face svg { width: var(--icon-sm); height: var(--icon-sm); stroke-width: 1.75; flex-shrink: 0; }
 /* No celular, só os ícones (o nome continua para leitores de tela e na dica) */
 @media (max-width: 560px) {
-  .theme-toggle__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-  .theme-toggle__face { width: var(--control-md); height: var(--control-md); padding: 0; justify-content: center; }
-  .theme-toggle__face svg { width: var(--icon-md); height: var(--icon-md); }
+  .theme-toggle:not(.theme-toggle--labels) .theme-toggle__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .theme-toggle:not(.theme-toggle--labels) .theme-toggle__face { width: var(--control-md); height: var(--control-md); padding: 0; justify-content: center; }
+  .theme-toggle:not(.theme-toggle--labels) .theme-toggle__face svg { width: var(--icon-md); height: var(--icon-md); }
 }
 .theme-toggle__face:hover { color: var(--color-text); }
 .theme-toggle__input:checked + .theme-toggle__face {

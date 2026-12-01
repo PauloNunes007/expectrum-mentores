@@ -24,3 +24,8 @@
 .empty__title { font-size: var(--text-lg); }
 .empty__description { font-size: var(--text-sm); color: var(--color-text-muted); }
 .empty__action { margin-top: var(--space-4); }
+
+.empty--danger .empty__icon {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}

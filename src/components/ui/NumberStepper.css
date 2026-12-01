@@ -1,0 +1,11 @@
+.stepper { display: flex; flex-direction: column; gap: var(--space-2); }
+.stepper__row { display: flex; align-items: center; gap: var(--space-4); }
+.stepper__value { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.stepper__number {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  color: var(--color-text-brand);
+}
+.stepper__unit { font-size: var(--text-sm); color: var(--color-text-muted); }

@@ -66,3 +66,6 @@
   color: var(--color-text-brand);
 }
 .stat__detail { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+/* Selo neutro sobre cartão destacado: usa a superfície para não sumir */
+.card--muted .badge--neutral { background: var(--color-surface); }

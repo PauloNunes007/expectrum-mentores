@@ -10,10 +10,10 @@ const options: Array<{ value: ThemePreference; label: string; icon: typeof Sun }
 ]
 
 /** Seletor de tema: claro, escuro ou automático (segue o sistema). */
-export function ThemeToggle({ showLabels = true }: { showLabels?: boolean }) {
+export function ThemeToggle({ showLabels = true, alwaysLabels = false }: { showLabels?: boolean; /** Mostra os nomes também no celular. */ alwaysLabels?: boolean }) {
   const { preference, setPreference } = useTheme()
   return (
-    <fieldset className="theme-toggle">
+    <fieldset className={alwaysLabels ? 'theme-toggle theme-toggle--labels' : 'theme-toggle'}>
       <legend className="sr-only">Tema</legend>
       {options.map(({ value, label, icon: Icon }) => (
         <label key={value} className="theme-toggle__option" title={label}>

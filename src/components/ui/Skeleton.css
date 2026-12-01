@@ -1,0 +1,14 @@
+.skeleton {
+  display: block;
+  background: var(--color-surface-muted);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+.skeleton--text { height: 0.875rem; border-radius: var(--radius-sm); }
+.skeleton--block { height: 6rem; border-radius: var(--radius-lg); }
+.skeleton--circle { border-radius: var(--radius-full); aspect-ratio: 1; }
+@keyframes skeleton-pulse {
+  50% { opacity: 0.55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}

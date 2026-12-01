@@ -30,6 +30,10 @@ import {
   CardFooter,
   CardHeader,
   Checkbox,
+  ChoiceCard,
+  ErrorState,
+  NumberStepper,
+  Skeleton,
   EmptyState,
   Field,
   IconButton,
@@ -60,6 +64,7 @@ const sections = [
   { id: 'progresso', title: 'Barra de progresso' },
   { id: 'selos', title: 'Selos de status' },
   { id: 'vazio', title: 'Estado vazio' },
+  { id: 'escolhas', title: 'Escolhas, carregamento e erro' },
   { id: 'navegacao', title: 'Navegação' },
 ]
 
@@ -375,6 +380,32 @@ function EmptyDemo() {
   )
 }
 
+function ChoicesDemo({ theme }: { theme: string }) {
+  const [hours, setHours] = useState(4)
+  return (
+    <div className="sg-stack">
+      <Row label="Cartões de escolha (vários / um só)">
+        <div className="sg-form" style={{ width: '100%' }}>
+          <ChoiceCard title="ENEM" description="Várias escolhas" defaultChecked />
+          <ChoiceCard title="Fuvest" description="Várias escolhas" />
+          <ChoiceCard type="radio" name={`sg-radio-${theme}`} title="Foco principal" description="Uma escolha só" defaultChecked aside={<Badge tone="info">Foco</Badge>} />
+        </div>
+      </Row>
+      <NumberStepper label="Horas de estudo por dia" value={hours} onChange={setHours} min={1} max={14} unit={(v) => (v === 1 ? 'hora por dia' : 'horas por dia')} />
+      <Row label="Carregando">
+        <div className="sg-form" style={{ width: '100%' }}>
+          <Skeleton width="40%" />
+          <Skeleton />
+          <Skeleton shape="block" height="4rem" />
+        </div>
+      </Row>
+      <Card>
+        <ErrorState size="compact" onRetry={() => undefined} />
+      </Card>
+    </div>
+  )
+}
+
 const mentorNav: NavItem[] = [
   { to: '/mentor', label: 'Painel', icon: <LayoutDashboard /> },
   { to: '/mentor/alunos', label: 'Alunos', icon: <Users />, badge: 3 },
@@ -480,6 +511,9 @@ export function StyleGuidePage() {
         </Section>
         <Section id="vazio" title="Estado vazio" intro="O estado vazio explica o que fazer em seguida.">
           <BothThemes render={() => <EmptyDemo />} />
+        </Section>
+        <Section id="escolhas" title="Escolhas, carregamento e erro" intro="Opções grandes para o polegar, marcadores de carregamento e erro com ação para tentar de novo.">
+          <BothThemes render={(theme) => <ChoicesDemo theme={theme} />} />
         </Section>
         <Section id="navegacao" title="Navegação" intro="Clique nos itens para ver o estado ativo.">
           <BothThemes render={() => <NavigationDemo />} />
