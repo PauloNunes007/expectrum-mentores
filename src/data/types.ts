@@ -37,3 +37,47 @@ export interface StudentHome {
   phase: Phase
   track: StudentTrack | null
 }
+
+/* ---------- Metas semanais (cronograma) ---------- */
+
+export type GoalUnit = 'questoes' | 'blocos' | 'redacoes' | 'paginas' | 'simulados'
+
+/**
+ * Meta da semana, criada pelo mentor. Tabela `weekly_goals`.
+ * - fechada: o mentor define o tema.
+ * - flexivel: só matéria e quantidade; o aluno escolhe o tema.
+ */
+export interface WeeklyGoal {
+  id: string
+  /** Segunda-feira da semana, AAAA-MM-DD. */
+  weekStart: string
+  subject: string
+  kind: 'fechada' | 'flexivel'
+  topic?: string
+  quantity: number
+  unit: GoalUnit
+  /** 0 = segunda … 6 = domingo. null = qualquer dia da semana. */
+  day: number | null
+  estimatedMinutes: number
+}
+
+/** Registro do aluno ao concluir uma meta. Tabela `goal_logs`. */
+export interface GoalLog {
+  goalId: string
+  /** Dia em que marcou como feita, AAAA-MM-DD. */
+  doneOn: string
+  minutes?: number
+  questions?: number
+  correct?: number
+  /** Tema escolhido (metas flexíveis). */
+  topic?: string
+}
+
+export type GoalStatus = 'feita' | 'atrasada' | 'pendente'
+
+export interface WeekPlan {
+  weekStart: string
+  mentorName: string
+  goals: WeeklyGoal[]
+  logs: GoalLog[]
+}

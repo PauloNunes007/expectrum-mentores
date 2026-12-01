@@ -5,8 +5,8 @@
  * navegador. Quando o Supabase estiver pronto, só ESTE arquivo muda:
  * as telas continuam iguais.
  */
-import { SEED_EXAMS, SEED_MENTOR_NAME, SEED_PHASE, SEED_STUDENT_NAME } from './seed'
-import type { Exam, StudentHome, StudentTrack } from './types'
+import { SEED_EXAMS, SEED_GOALS, SEED_LOGS, SEED_MENTOR_NAME, SEED_PHASE, SEED_STUDENT_NAME } from './seed'
+import type { Exam, GoalLog, StudentHome, StudentTrack, WeekPlan } from './types'
 
 /** Indica para as telas que os dados ainda são de exemplo. */
 export const USING_EXAMPLE_DATA = true
@@ -49,4 +49,53 @@ export async function getStudentHome(): Promise<StudentHome> {
 /** Pessoa conectada (por enquanto, de exemplo). */
 export function getCurrentUser() {
   return { name: SEED_STUDENT_NAME, role: 'Aluno' }
+}
+
+/* ---------- Metas da semana ---------- */
+
+/** Registros feitos neste navegador. `null` = desmarcado (anula o exemplo). */
+const LOGS_KEY = 'exemplo:registros'
+
+function readStoredLogs(): Record<string, GoalLog | null> {
+  try {
+    return JSON.parse(localStorage.getItem(LOGS_KEY) ?? '{}')
+  } catch {
+    return {}
+  }
+}
+
+function writeStoredLogs(logs: Record<string, GoalLog | null>) {
+  try {
+    localStorage.setItem(LOGS_KEY, JSON.stringify(logs))
+  } catch {
+    throw new Error('Não foi possível salvar neste navegador.')
+  }
+}
+
+export async function getWeekPlan(weekStart: string): Promise<WeekPlan> {
+  await wait()
+  const goals = SEED_GOALS.filter((g) => g.weekStart === weekStart)
+  const stored = readStoredLogs()
+  const logs: GoalLog[] = []
+  for (const g of goals) {
+    const log = g.id in stored ? stored[g.id] : SEED_LOGS.find((l) => l.goalId === g.id)
+    if (log) logs.push(log)
+  }
+  return { weekStart, mentorName: SEED_MENTOR_NAME, goals, logs }
+}
+
+/** Marca como feita ou atualiza o registro (tempo, questões, acertos, tema). */
+export async function saveGoalLog(log: GoalLog): Promise<GoalLog> {
+  await wait(200)
+  const stored = readStoredLogs()
+  stored[log.goalId] = log
+  writeStoredLogs(stored)
+  return log
+}
+
+export async function undoGoal(goalId: string): Promise<void> {
+  await wait(200)
+  const stored = readStoredLogs()
+  stored[goalId] = null
+  writeStoredLogs(stored)
 }

@@ -73,6 +73,9 @@
   --color-focus: light-dark(var(--palette-ocean), var(--palette-sky));
   --color-focus-halo: light-dark(rgb(117 182 212 / 0.45), rgb(117 182 212 / 0.35));
 
+  /* Fundo escurecido atrás de janelas sobrepostas */
+  --color-overlay: light-dark(rgb(41 57 69 / 0.45), rgb(10 16 22 / 0.65));
+
   /* ---------- Status (uso funcional apenas) ---------- */
   /* Em dia / concluído — verde suave */
   --color-success: light-dark(#2f6b4f, #8fd1ae);

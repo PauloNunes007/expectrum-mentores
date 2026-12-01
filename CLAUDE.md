@@ -53,19 +53,26 @@ O arquivo **DESIGN.md** é a fonte da verdade visual. Siga ele em tudo, inclusiv
 - Dois tipos de meta.
   - **Fechada** com tema definido pelo mentor (ex. "Matemática, funções, 30 questões").
   - **Flexível** só com matéria e quantidade (ex. "Física, 3 blocos" ou "Química, 40 questões"). O aluno escolhe o tema e a ordem.
+- Cada meta pode ter um **dia da semana** (ou "qualquer dia") e um **tempo estimado**. Assim as metas formam o **cronograma semanal**: não existe uma tela de cronograma separada.
 - O mentor pode duplicar a semana anterior e ajustar.
-- O aluno marca o que cumpriu em **poucos toques** e, opcionalmente, registra questões feitas e acertos.
+- O aluno marca o que cumpriu em **poucos toques** e, opcionalmente, registra **tempo de estudo**, questões feitas e acertos. Esses registros alimentam horas estudadas, frequência e consistência.
+- Status de cada meta: **feita**, **pendente** ou **atrasada** (o dia já passou sem registro).
 
-### 3. Check-in semanal
+### 3. Comunicação com o mentor
+- **Orientação da semana**: texto curto do mentor publicado junto com as metas.
+- **Mural de avisos**: comunicados do mentor para todos os alunos ou para um aluno.
+- Aviso automático no mural quando o mentor altera as metas da semana.
+
+### 4. Check-in semanal
 - Formulário curto no fim da semana (no máximo 4 perguntas), por exemplo como foi a semana, maior dificuldade e nível de energia.
 - O mentor lê o check-in ao montar a semana seguinte.
 
-### 4. Materiais
+### 5. Materiais
 - Biblioteca do mentor. Ele sobe um PDF uma vez ou cola um link (Google Drive, por exemplo) e envia para um ou vários alunos.
 - Status por aluno de **não aberto**, **aberto** e **concluído**.
 - Limite de tamanho por PDF e incentivo ao uso de links, para caber no armazenamento gratuito do Supabase.
 
-### 5. Painel do mentor com radar de abandono
+### 6. Painel do mentor com radar de abandono
 - Todos os alunos numa tela, cada um com status **em dia**, **atenção** ou **sumido**.
 - Regras iniciais, configuráveis em um lugar só.
   - **Atenção** quando o cumprimento da semana está abaixo de 50% ou sem registro há 3 dias.
@@ -76,7 +83,8 @@ O arquivo **DESIGN.md** é a fonte da verdade visual. Siga ele em tudo, inclusiv
 ## Fica para a versão 2 (não construir agora)
 - Relatório semanal automático para os pais
 - Registro de simulados e notas de redação por competência, com gráficos de evolução
-- Conquistas discretas e indicadores de consistência
+- Conquistas discretas e marcos de evolução (a **consistência** entrou na versão 1, calculada a partir dos registros)
+- Cronômetro de estudo (na versão 1 o tempo é informado ao concluir a meta)
 - Cobrança e planos de assinatura
 - Recursos com IA
 
@@ -88,8 +96,9 @@ Tabelas sugeridas, ajuste se necessário e explique o motivo.
 - `invites` com os convites do mentor
 - `exams` com vestibular, etapa, data e ano, **editável**, sem datas fixas no código
 - `student_tracks` com os vestibulares do aluno e o foco principal
-- `weekly_goals` e `goal_logs` com as metas e os registros do aluno
+- `weekly_goals` (com dia da semana e tempo estimado) e `goal_logs` (com tempo, questões, acertos e tema escolhido)
 - `checkins`
+- `announcements` com os avisos do mural (para todos os alunos do mentor ou para um aluno)
 - `materials` e `material_assignments`
 
 **Segurança é obrigatória.** Ative Row Level Security em todas as tabelas. O mentor só lê e altera dados dos próprios alunos. O aluno só lê e altera os próprios dados. Teste essas regras antes de considerar qualquer etapa pronta. Nunca coloque a chave secreta (service role) no front end.

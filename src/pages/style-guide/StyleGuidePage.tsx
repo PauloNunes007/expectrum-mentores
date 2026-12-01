@@ -31,6 +31,7 @@ import {
   CardHeader,
   Checkbox,
   ChoiceCard,
+  Dialog,
   ErrorState,
   NumberStepper,
   PageHeader,
@@ -403,6 +404,31 @@ function EmptyDemo() {
   )
 }
 
+function DialogDemo() {
+  const [open, setOpen] = useState(false)
+  return (
+    <Row label="Janela sobreposta (no celular abre de baixo para cima)">
+      <Button variant="secondary" onClick={() => setOpen(true)}>
+        Abrir janela
+      </Button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Título da janela"
+        description="Use para tarefas curtas, como registrar uma meta."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              Cancelar
+            </Button>
+            <Button onClick={() => setOpen(false)}>Confirmar</Button>
+          </>
+        }
+      />
+    </Row>
+  )
+}
+
 function ChoicesDemo({ theme }: { theme: string }) {
   const [hours, setHours] = useState(4)
   return (
@@ -425,6 +451,7 @@ function ChoicesDemo({ theme }: { theme: string }) {
       <Card>
         <ErrorState size="compact" onRetry={() => undefined} />
       </Card>
+      <DialogDemo />
     </div>
   )
 }
