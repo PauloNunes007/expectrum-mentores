@@ -1,14 +1,15 @@
 import { useNavigate } from 'react-router-dom'
 import { Map } from 'lucide-react'
-import { Button, Card, CardHeader } from '../../components/ui'
+import { Button, Card, CardHeader, PageHeader } from '../../components/ui'
 import { ThemeToggle } from '../../components/nav'
 
 /** Perfil (parcial nesta etapa): aparência e atalho para a trilha. */
 export function ProfilePage() {
   const navigate = useNavigate()
   return (
-    <div className="student-stack">
-      <h1 className="sr-only">Perfil</h1>
+    <div className="home">
+      <PageHeader title="Perfil" description="Preferências da sua conta." />
+      <div className="profile-grid">
       <Card as="section">
         <CardHeader title="Aparência" description="Automático segue o tema do seu celular ou computador." level={2} />
         <div className="student-spacer" />
@@ -21,6 +22,7 @@ export function ProfilePage() {
           Editar trilha
         </Button>
       </Card>
+      </div>
     </div>
   )
 }

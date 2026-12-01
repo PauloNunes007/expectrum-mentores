@@ -60,3 +60,5 @@ export const SEED_EXAMS: Exam[] = [
 
 export const SEED_MENTOR_NAME = 'Mentor de exemplo'
 export const SEED_PHASE: Phase = 'aprofundamento'
+
+export const SEED_STUDENT_NAME = 'Aluno de exemplo'

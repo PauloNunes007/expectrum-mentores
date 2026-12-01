@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AlertCircle, ArrowLeft, ArrowRight, Check } from 'lucide-react'
-import { TopBar } from '../../components/nav'
+import { Brand, TopBar } from '../../components/nav'
 import {
   Badge,
   Button,
@@ -27,9 +27,9 @@ import { ExampleNotice } from './ExampleNotice'
 import './student.css'
 
 const STEPS = [
-  { title: 'Quais vestibulares você vai prestar?', hint: 'Marque todos. Dá para mudar depois.' },
-  { title: 'Qual é o seu foco principal?', hint: 'O vestibular mais importante para você. Ele guia o seu plano.' },
-  { title: 'Seu objetivo e seu tempo', hint: 'Isso ajuda seu mentor a montar metas do seu tamanho.' },
+  { short: 'Vestibulares', title: 'Quais vestibulares você vai prestar?', hint: 'Marque todos. Dá para mudar depois.' },
+  { short: 'Foco principal', title: 'Qual é o seu foco principal?', hint: 'O vestibular mais importante para você. Ele guia o seu plano.' },
+  { short: 'Curso e tempo', title: 'Seu objetivo e seu tempo', hint: 'Isso ajuda seu mentor a montar metas do seu tamanho.' },
 ]
 
 const COURSE_SUGGESTIONS = ['Medicina', 'Direito', 'Engenharia', 'Psicologia', 'Arquitetura', 'Ciência da Computação', 'Odontologia', 'Administração']
@@ -119,12 +119,36 @@ function TrackForm({ exams, initial }: { exams: Exam[]; initial: StudentTrack | 
   return (
     <form className="onboarding__form" onSubmit={goNext} noValidate>
       <TopBar
+        className="onboarding__topbar"
         title={initial ? 'Editar trilha' : 'Sua trilha'}
         leading={<IconButton label={step === 0 ? 'Voltar ao início' : 'Voltar ao passo anterior'} icon={<ArrowLeft />} onClick={goBack} />}
       />
-      <ExampleNotice />
+      <div className="onboarding__layout">
+      <aside className="onboarding__aside">
+        <Brand />
+        <div className="onboarding__aside-text">
+          <p className="onboarding__aside-title">{initial ? 'Editar trilha' : 'Monte sua trilha'}</p>
+          <p className="onboarding__hint">Três passos rápidos. Seu mentor usa essas respostas para planejar suas semanas.</p>
+        </div>
+        <ol className="onboarding__steps">
+          {STEPS.map((st, i) => (
+            <li
+              key={st.short}
+              className={`onboarding__step onboarding__step--${i < step ? 'done' : i === step ? 'current' : 'next'}`}
+              aria-current={i === step ? 'step' : undefined}
+            >
+              <span className="onboarding__step-marker tabular" aria-hidden="true">
+                {i < step ? <Check /> : i + 1}
+              </span>
+              {st.short}
+            </li>
+          ))}
+        </ol>
+      </aside>
 
+      <div className="onboarding__main">
       <div className="onboarding__body">
+        <ExampleNotice />
         <ProgressBar label={`Passo ${step + 1} de ${STEPS.length}`} value={step + 1} max={STEPS.length} valueText="" size="sm" />
 
         <header className="onboarding__header">
@@ -216,10 +240,17 @@ function TrackForm({ exams, initial }: { exams: Exam[]; initial: StudentTrack | 
       </div>
 
       <footer className="onboarding__footer">
-        <Button type="submit" size="lg" fullWidth loading={saving} iconRight={isLast ? <Check /> : <ArrowRight />}>
-          {isLast ? 'Salvar trilha' : 'Continuar'}
-        </Button>
+        <div className="onboarding__footer-inner">
+          <Button variant="ghost" size="lg" iconLeft={<ArrowLeft />} onClick={goBack} className="onboarding__back">
+            {step === 0 ? 'Cancelar' : 'Voltar'}
+          </Button>
+          <Button type="submit" size="lg" loading={saving} iconRight={isLast ? <Check /> : <ArrowRight />} className="onboarding__submit">
+            {isLast ? 'Salvar trilha' : 'Continuar'}
+          </Button>
+        </div>
       </footer>
+      </div>
+      </div>
     </form>
   )
 }

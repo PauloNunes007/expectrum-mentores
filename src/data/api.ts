@@ -5,7 +5,7 @@
  * navegador. Quando o Supabase estiver pronto, só ESTE arquivo muda:
  * as telas continuam iguais.
  */
-import { SEED_EXAMS, SEED_MENTOR_NAME, SEED_PHASE } from './seed'
+import { SEED_EXAMS, SEED_MENTOR_NAME, SEED_PHASE, SEED_STUDENT_NAME } from './seed'
 import type { Exam, StudentHome, StudentTrack } from './types'
 
 /** Indica para as telas que os dados ainda são de exemplo. */
@@ -43,5 +43,10 @@ export async function saveStudentTrack(track: StudentTrack): Promise<void> {
 export async function getStudentHome(): Promise<StudentHome> {
   const track = await getStudentTrack()
   await wait()
-  return { mentorName: SEED_MENTOR_NAME, phase: SEED_PHASE, track }
+  return { studentName: SEED_STUDENT_NAME, mentorName: SEED_MENTOR_NAME, phase: SEED_PHASE, track }
+}
+
+/** Pessoa conectada (por enquanto, de exemplo). */
+export function getCurrentUser() {
+  return { name: SEED_STUDENT_NAME, role: 'Aluno' }
 }

@@ -111,7 +111,10 @@
   --text-2xl: 1.75rem;   /* 28 — título de página */
   --text-3xl: 2.25rem;   /* 36 — número de destaque */
   --text-4xl: 3rem;      /* 48 — número grande (contagem regressiva) */
+  /* Número de destaque principal: cresce com a tela (56 no celular, até 88) */
+  --text-display: clamp(3.5rem, 2.25rem + 3.2vw, 5.5rem);
 
+  --leading-none: 1;
   --leading-tight: 1.2;
   --leading-snug: 1.35;
   --leading-normal: 1.55;
@@ -122,6 +125,7 @@
   --weight-bold: 700;
 
   --tracking-tight: -0.02em;
+  --tracking-display: -0.04em;
   --tracking-wide: 0.06em;
 
   /* ---------- Espaçamento (base 4px) ---------- */
@@ -156,7 +160,9 @@
   --icon-lg: 24px;
   --border-width: 1px;
   --focus-width: 2px;
-  --content-max: 72rem;
+  --content-max: 80rem;
+  --reading-max: 40rem;   /* largura confortável para textos e formulários */
+  --page-gutter: var(--space-4);
   --sidebar-width: 15rem;
 
   /* ---------- Movimento (curto e discreto: 150–250 ms) ---------- */

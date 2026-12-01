@@ -34,7 +34,7 @@ export function CardHeader({ eyebrow, title, description, action, level = 3 }: C
   return (
     <header className="card__header">
       <div className="card__heading">
-        {eyebrow && <p className="card__eyebrow">{eyebrow}</p>}
+        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <Heading className="card__title">{title}</Heading>
         {description && <p className="card__description">{description}</p>}
       </div>

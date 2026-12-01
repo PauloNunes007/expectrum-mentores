@@ -32,6 +32,7 @@ export interface StudentTrack {
 
 /** O que a tela inicial do aluno precisa. */
 export interface StudentHome {
+  studentName: string
   mentorName: string
   phase: Phase
   track: StudentTrack | null

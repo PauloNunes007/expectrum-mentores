@@ -33,6 +33,8 @@ import {
   ChoiceCard,
   ErrorState,
   NumberStepper,
+  PageHeader,
+  PageSection,
   Skeleton,
   EmptyState,
   Field,
@@ -57,6 +59,7 @@ const sections = [
   { id: 'cores', title: 'Cores e contraste' },
   { id: 'tipografia', title: 'Tipografia' },
   { id: 'espacos', title: 'Espaçamento, cantos e sombras' },
+  { id: 'estrutura', title: 'Estrutura de página' },
   { id: 'botoes', title: 'Botões' },
   { id: 'campos', title: 'Campos de formulário' },
   { id: 'cartoes', title: 'Cartões' },
@@ -203,6 +206,26 @@ function SpacingDemo() {
           shadow-md
         </div>
       </Row>
+    </div>
+  )
+}
+
+function StructureDemo({ theme }: { theme: string }) {
+  return (
+    <div className="sg-stack">
+      <PageHeader
+        eyebrow="Terça-feira, 1 de dezembro"
+        title="Título da página"
+        description="Uma frase curta que diz o que a tela responde."
+        actions={<Button variant="secondary">Ação</Button>}
+      />
+      <PageSection id={`sg-secao-${theme}`} title="Título de seção" description="Seções organizam sem caixas em volta">
+        <p className="sg-muted">O espaço e o título separam os grupos de informação.</p>
+      </PageSection>
+      <div>
+        <p className="sg-row-label">Número de destaque (token --text-display)</p>
+        <p className="sg-display tabular">40</p>
+      </div>
     </div>
   )
 }
@@ -490,6 +513,9 @@ export function StyleGuidePage() {
         </Section>
         <Section id="espacos" title="Espaçamento, cantos e sombras">
           <BothThemes render={() => <SpacingDemo />} />
+        </Section>
+        <Section id="estrutura" title="Estrutura de página" intro="Cabeçalho de página e seções sem caixa: a hierarquia vem da organização, não de mais cartões.">
+          <BothThemes render={(theme) => <StructureDemo theme={theme} />} />
         </Section>
         <Section id="botoes" title="Botões" intro="Use um botão principal por área. No claro, oceano com texto branco; no escuro, azul céu com texto grafite.">
           <BothThemes render={() => <ButtonsDemo />} />
