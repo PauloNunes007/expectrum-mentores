@@ -1,217 +1,375 @@
 /**
- * Tela inicial do aluno.
- * Pergunta principal: "quanto falta e em que fase eu estou?"
+ * Tela de entrada do aluno: o ponto de partida da jornada.
+ * Pergunta principal: "como está minha preparação e o que eu faço hoje?"
  *
  * Hierarquia:
- *  1. Destaque: contagem regressiva da próxima prova (+ etapas seguintes).
- *  2. Complemento: fase atual e resumo do plano (coluna lateral, sem caixas).
- *  3. Referência: calendário completo da trilha.
- * No celular, tudo vira uma coluna nessa mesma ordem de importância.
+ *  1. Painel de boas-vindas (azul, único bloco forte da tela): saudação,
+ *     frase da jornada, linha das fases e anel de progresso da semana.
+ *  2. Hoje: metas do dia, com o mesmo toque da tela de Metas.
+ *  3. Orientação do mentor e "Comece por aqui" (some quando concluído).
+ *  4. Sua semana: horas, consistência e check-in.
  */
-import { useNavigate } from 'react-router-dom'
-import { CalendarClock, Map, Pencil, Star } from 'lucide-react'
-import { Badge, Button, Card, EmptyState, ErrorState, PageHeader, PageSection, Skeleton } from '../../components/ui'
-import { getStudentHome, listExams } from '../../data/api'
-import { daysLabel, daysUntil, formatLongDate, formatShortDate, parseDate } from '../../data/exams'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowRight, Check, ClipboardCheck, Coffee, Flag, Map, MessageSquareQuote, PlayCircle, Sparkles } from 'lucide-react'
+import { Badge, Button, Card, EmptyState, ErrorState, ProgressBar, ProgressRing, Skeleton } from '../../components/ui'
+import { getCheckin, getStudentHome, getWeekOrientation, getWeekPlan, listExams } from '../../data/api'
+import { daysUntil, formatShortDate, nextStage } from '../../data/exams'
+import {
+  activeWeekdays,
+  currentStreak,
+  DAY_SHORT,
+  formatMinutes,
+  greeting,
+  startOfWeek,
+  weekdayIndex,
+} from '../../data/goals'
 import { PHASES } from '../../data/phases'
-import type { Exam, ExamStage, StudentHome } from '../../data/types'
+import type { Checkin, Exam, StudentHome, WeekOrientation, WeekPlan } from '../../data/types'
 import { useAsync } from '../../hooks/useAsync'
 import { ExampleNotice } from './ExampleNotice'
-import { PhaseTrack } from './PhaseTrack'
+import { GoalItem } from './GoalItem'
+import { LogDialog } from './LogDialog'
+import { useGoalActions } from './useGoalActions'
+import './home.css'
 
-type StageWithExam = ExamStage & { exam: Exam }
-
-const today = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
-const weekday = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' })
+const todayLong = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
 
 export function HomePage() {
-  const state = useAsync(() => Promise.all([getStudentHome(), listExams()]))
+  const week = startOfWeek()
+  const state = useAsync(() =>
+    Promise.all([getStudentHome(), listExams(), getWeekPlan(week), getWeekOrientation(), getCheckin(week)]),
+  )
 
   if (state.status === 'loading') return <HomeSkeleton />
   if (state.status === 'error') return <ErrorState onRetry={state.reload} />
 
-  const [home, exams] = state.data
-  if (!home.track) return <NoTrack />
-  return <HomeContent home={home} exams={exams} />
+  const [home, exams, plan, orientation, checkin] = state.data
+  if (!home.track) return <Welcome name={home.studentName} />
+  return <Dashboard home={home} exams={exams} plan={plan} orientation={orientation} checkin={checkin} />
 }
 
-function HomeContent({ home, exams }: { home: StudentHome; exams: Exam[] }) {
+/* =========================================================
+   Painel principal
+   ========================================================= */
+function Dashboard({
+  home,
+  exams,
+  plan,
+  orientation,
+  checkin,
+}: {
+  home: StudentHome
+  exams: Exam[]
+  plan: WeekPlan
+  orientation: WeekOrientation | null
+  checkin: Checkin | null
+}) {
   const navigate = useNavigate()
   const track = home.track!
+  const actions = useGoalActions(plan.logs)
+  const { logs, statusOf, today } = actions
+  const firstName = home.studentName.split(' ')[0]
+
+  // Jornada
   const trackExams = exams.filter((e) => track.examIds.includes(e.id))
   const focus = trackExams.find((e) => e.id === track.focusExamId)
+  const focusNext = focus ? nextStage([focus]) : null
+  const next = nextStage(trackExams)
+  const phaseIndex = PHASES.findIndex((p) => p.id === home.phase)
+  const phase = PHASES[phaseIndex]
 
-  // Todas as etapas futuras da trilha, em ordem de data.
-  const upcoming: StageWithExam[] = trackExams
-    .flatMap((exam) => exam.stages.map((s) => ({ ...s, exam })))
-    .filter((s) => daysUntil(s.date) >= 0)
-    .sort((a, b) => a.date.localeCompare(b.date))
-  const [next, ...after] = upcoming
+  // Semana
+  const logList = Object.values(logs)
+  const doneCount = plan.goals.filter((g) => statusOf(g) === 'feita').length
+  const percent = plan.goals.length ? Math.round((doneCount / plan.goals.length) * 100) : 0
+  const studied = logList.reduce((s, l) => s + (l.minutes ?? 0), 0)
+  const planned = plan.goals.reduce((s, g) => s + g.estimatedMinutes, 0)
+  const activeDays = activeWeekdays(logList, plan.weekStart)
+  const streak = currentStreak(logList, today)
+  const todayIndex = weekdayIndex(today)
 
-  const phase = PHASES.find((p) => p.id === home.phase)!
+  // Hoje
+  const todayGoals = plan.goals.filter((g) => g.day === todayIndex)
+  const lateCount = plan.goals.filter((g) => statusOf(g) === 'atrasada').length
+
+  // Primeiros passos (some quando tudo estiver feito)
+  const steps = [
+    { label: 'Montar sua trilha', done: true, to: '/aluno/trilha/editar' },
+    { label: 'Marcar sua primeira meta', done: logList.length > 0, to: '/aluno/metas' },
+    { label: 'Enviar seu primeiro check-in', done: checkin !== null, to: '/aluno/checkin' },
+  ]
+  const stepsDone = steps.filter((s) => s.done).length
 
   return (
-    <div className="home">
-      <PageHeader
-        className="home__header"
-        eyebrow={today}
-        title="Sua preparação"
-        description={focus ? `${track.course} · foco na ${focus.name}` : track.course}
-        meta={<ExampleNotice />}
-        actions={
-          <Button variant="secondary" iconLeft={<Pencil />} onClick={() => navigate('/aluno/trilha')}>
-            Editar trilha
-          </Button>
-        }
-      />
-
-      <div className="home__grid">
-        {/* 1. Destaque principal */}
-        <section className="home__hero countdown" aria-labelledby="proxima-prova">
-          {next ? (
-            <>
-              <div className="countdown__main">
-                <p className="eyebrow countdown__eyebrow" id="proxima-prova">
-                  Próxima prova
-                </p>
-                <p className="countdown__exam">
-                  {next.exam.name}
-                  {next.exam.id === track.focusExamId && <Star className="countdown__star" aria-label="Seu foco" />}
-                </p>
-                <p className="countdown__stage">{next.stage}</p>
-                <p className="countdown__days tabular" aria-label={`Faltam ${daysLabel(daysUntil(next.date)).toLowerCase()}`}>
-                  {daysUntil(next.date) > 1 ? (
-                    <>
-                      <span className="countdown__number">{daysUntil(next.date)}</span>
-                      <span className="countdown__unit">dias</span>
-                    </>
-                  ) : (
-                    <span className="countdown__number countdown__number--word">{daysLabel(daysUntil(next.date))}</span>
-                  )}
-                </p>
-                <p className="countdown__date">{formatLongDate(next.date)}</p>
-                {next.isExample && (
-                  <Badge tone="neutral" className="countdown__badge">
-                    Data de exemplo
-                  </Badge>
-                )}
-              </div>
-
-              {after.length > 0 && (
-                <div className="countdown__after">
-                  <p className="eyebrow">Depois dela</p>
-                  <ol className="countdown__list">
-                    {after.slice(0, 3).map((s) => (
-                      <li key={s.id} className="countdown__item">
-                        <span className="countdown__item-name">
-                          {s.exam.name}
-                          {s.exam.id === track.focusExamId && <Star className="countdown__star" aria-label="Seu foco" />}
-                        </span>
-                        <span className="countdown__item-meta">{s.stage}</span>
-                        <span className="countdown__item-days tabular">{daysLabel(daysUntil(s.date)).toLowerCase()}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              )}
-            </>
-          ) : (
-            <EmptyState
-              size="compact"
-              icon={<CalendarClock />}
-              title="Nenhuma data cadastrada ainda"
-              description="Seu mentor atualiza as datas assim que os editais saem. Elas aparecem aqui automaticamente."
-            />
-          )}
-        </section>
-
-        {/* 2. Complementos: fase atual e plano (coluna lateral no computador) */}
-        <div className="home__side">
-        <PageSection id="fase-atual" title="Fase atual" description={`Definida por ${home.mentorName}`}>
-          <PhaseTrack current={home.phase} />
-          <p className="home__phase-note">
-            <strong>{phase.label}:</strong> {phase.description}
+    <div className="home2">
+      {/* 1. Boas-vindas */}
+      <section className="welcome" aria-labelledby="saudacao">
+        <div className="welcome__main">
+          <p className="welcome__eyebrow">{todayLong}</p>
+          <h1 id="saudacao" className="welcome__title">
+            {greeting()}, {firstName}.
+          </h1>
+          <p className="welcome__intro">
+            {focusNext ? (
+              <>
+                Sua prova foco, {focusNext.exam.name} ({focusNext.stage}), é em <strong className="tabular">{daysUntil(focusNext.date)} dias</strong>.{' '}
+              </>
+            ) : null}
+            Você está na fase de <strong>{phase.label.toLowerCase()}</strong>: {phase.description.charAt(0).toLowerCase() + phase.description.slice(1)}
           </p>
-        </PageSection>
 
-        {/* 4. Resumo do plano */}
-        <PageSection id="seu-plano" title="Seu plano">
-          <dl className="plan">
-            <div className="plan__row">
-              <dt>Curso</dt>
-              <dd>{track.course}</dd>
-            </div>
-            <div className="plan__row">
-              <dt>Estudo por dia</dt>
-              <dd className="tabular">
-                {track.hoursPerDay} {track.hoursPerDay === 1 ? 'hora' : 'horas'}
-              </dd>
-            </div>
-            <div className="plan__row">
-              <dt>Vestibulares</dt>
-              <dd>{trackExams.map((e) => e.name).join(', ')}</dd>
-            </div>
-          </dl>
-        </PageSection>
+          <ol className="journey" aria-label="Sua jornada">
+            {PHASES.map((p, i) => {
+              const state = i < phaseIndex ? 'done' : i === phaseIndex ? 'current' : 'next'
+              return (
+                <li key={p.id} className={`journey__step journey__step--${state}`} aria-current={state === 'current' ? 'step' : undefined}>
+                  <span className="journey__bar" aria-hidden="true" />
+                  <span className="journey__label">{p.label}</span>
+                  {state === 'current' && <span className="journey__here">você está aqui</span>}
+                </li>
+              )
+            })}
+            <li className="journey__step journey__step--goal">
+              <span className="journey__bar" aria-hidden="true" />
+              <span className="journey__label">
+                <Flag aria-hidden="true" />
+                {next ? `Prova · ${formatShortDate(next.date)}` : 'Prova'}
+              </span>
+            </li>
+          </ol>
+
+          <div className="welcome__links">
+            <Link to="/aluno/trilha" className="welcome__link">
+              Ver trilha e calendário <ArrowRight aria-hidden="true" />
+            </Link>
+            <ExampleNotice />
+          </div>
         </div>
 
-        {/* 3. Referência: calendário da trilha */}
-        <PageSection id="calendario" className="home__calendar" title="Calendário da trilha" description="Todas as etapas dos seus vestibulares">
-          {upcoming.length > 0 ? (
-            <Card padding="md" className="calendar-card">
-              <table className="calendar">
-                <thead className="sr-only">
-                  <tr>
-                    <th scope="col">Prova</th>
-                    <th scope="col">Data</th>
-                    <th scope="col">Faltam</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {upcoming.map((s) => (
-                    <tr key={s.id} className={s.id === next?.id ? 'calendar__row calendar__row--next' : 'calendar__row'}>
-                      <td>
-                        <span className="calendar__exam">
-                          {s.exam.name}
-                          {s.exam.id === track.focusExamId && (
-                            <Badge tone="info" icon={<Star aria-hidden="true" />}>
-                              Foco
-                            </Badge>
-                          )}
-                        </span>
-                        <span className="calendar__stage">{s.stage}</span>
-                      </td>
-                      <td className="calendar__date tabular">
-                        <span className="calendar__weekday">{weekday.format(parseDate(s.date)).replace('.', '')}, </span>
-                        {formatShortDate(s.date)}
-                      </td>
-                      <td className="calendar__days tabular">{daysLabel(daysUntil(s.date)).toLowerCase()}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </Card>
-          ) : (
-            <p className="home__muted">Nenhuma etapa com data ainda.</p>
-          )}
-        </PageSection>
+        <div className="welcome__progress">
+          <ProgressRing percent={percent} label={`${percent}% das metas da semana feitas`} tone="onHero">
+            <div>
+              <span className="welcome__percent tabular">{percent}%</span>
+              <span className="welcome__percent-label">da semana</span>
+            </div>
+          </ProgressRing>
+          <p className="welcome__progress-text tabular">
+            {doneCount} de {plan.goals.length} metas · {formatMinutes(studied)} de {formatMinutes(planned)}
+          </p>
+        </div>
+      </section>
 
+      <div className="home2__grid">
+        {/* 2. Hoje */}
+        <Card as="section" className="today" aria-labelledby="hoje">
+          <header className="home2__section-head">
+            <div>
+              <h2 id="hoje" className="home2__h2">
+                Hoje
+              </h2>
+              <p className="home2__sub">
+                {todayGoals.length
+                  ? `${todayGoals.filter((g) => statusOf(g) === 'feita').length} de ${todayGoals.length} feitas`
+                  : 'Nenhuma meta marcada para hoje'}
+                {lateCount > 0 && ` · ${lateCount} atrasada${lateCount > 1 ? 's' : ''} na semana`}
+              </p>
+            </div>
+            <Link to="/aluno/metas" className="home2__more">
+              Ver semana <ArrowRight aria-hidden="true" />
+            </Link>
+          </header>
+          {todayGoals.length ? (
+            <ul className="goal-list today__list">
+              {todayGoals.map((g) => (
+                <GoalItem
+                  key={g.id}
+                  goal={g}
+                  log={logs[g.id]}
+                  status={statusOf(g)}
+                  onToggle={() => actions.toggle(g)}
+                  onEdit={() => actions.setEditing(g)}
+                />
+              ))}
+            </ul>
+          ) : (
+            <p className="today__free">
+              <Coffee aria-hidden="true" />
+              Dia livre. Se quiser, adiante uma meta de “qualquer dia” na tela de Metas.
+            </p>
+          )}
+        </Card>
+
+        <div className="home2__side">
+          {/* 3a. Orientação do mentor */}
+          {orientation && (
+            <section className="note" aria-labelledby="orientacao">
+              <span className="note__icon" aria-hidden="true">
+                <MessageSquareQuote />
+              </span>
+              <div className="note__body">
+                <h2 id="orientacao" className="note__title">
+                  Orientação da semana
+                </h2>
+                <p className="note__text">{orientation.text}</p>
+                <p className="note__author">{orientation.mentorName}</p>
+                {orientation.videoUrl && (
+                  <a className="home2__more" href={orientation.videoUrl} target="_blank" rel="noreferrer">
+                    <PlayCircle aria-hidden="true" /> Assistir vídeo do mentor
+                  </a>
+                )}
+              </div>
+            </section>
+          )}
+
+          {/* 3b. Comece por aqui */}
+          {stepsDone < steps.length && (
+            <Card as="section" className="start" aria-labelledby="comece">
+              <header className="home2__section-head">
+                <div>
+                  <h2 id="comece" className="home2__h2">
+                    <Sparkles className="start__spark" aria-hidden="true" />
+                    Comece por aqui
+                  </h2>
+                  <p className="home2__sub">
+                    {stepsDone} de {steps.length} passos para aproveitar a plataforma
+                  </p>
+                </div>
+              </header>
+              <ol className="start__steps">
+                {steps.map((s) => (
+                  <li key={s.label} className={s.done ? 'start__step start__step--done' : 'start__step'}>
+                    <span className="start__marker" aria-hidden="true">
+                      {s.done && <Check />}
+                    </span>
+                    {s.done ? (
+                      <span>
+                        {s.label}
+                        <span className="sr-only"> (feito)</span>
+                      </span>
+                    ) : (
+                      <Link to={s.to}>{s.label}</Link>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </Card>
+          )}
+        </div>
       </div>
+
+      {/* 4. Sua semana */}
+      <Card as="section" variant="tint" className="week-band" aria-labelledby="sua-semana">
+        <h2 id="sua-semana" className="sr-only">
+          Sua semana
+        </h2>
+        <div className="week-band__item">
+          <p className="week-band__label">Horas de estudo na semana</p>
+          <p className="week-band__value tabular">
+            {formatMinutes(studied)} <span>de {formatMinutes(planned)} previstas</span>
+          </p>
+          <ProgressBar label="Horas de estudo" hideLabel value={studied} max={planned || 1} size="sm" />
+        </div>
+
+        <div className="week-band__item">
+          <p className="week-band__label">Consistência</p>
+          <p className="week-band__value tabular">
+            {streak} <span>{streak === 1 ? 'dia seguido' : 'dias seguidos'}</span>
+          </p>
+          <ol className="consistency" aria-label="Dias com estudo registrado nesta semana">
+            {DAY_SHORT.map((d, i) => {
+              const on = activeDays.has(i)
+              const isToday = i === todayIndex
+              return (
+                <li
+                  key={d}
+                  className={`consistency__day${on ? ' consistency__day--on' : ''}${isToday ? ' consistency__day--today' : ''}`}
+                  aria-label={`${d}: ${on ? 'estudou' : i > todayIndex ? 'ainda não chegou' : 'sem registro'}`}
+                >
+                  {on ? <Check aria-hidden="true" /> : d[0]}
+                </li>
+              )
+            })}
+          </ol>
+          <p className="week-band__hint">{encouragement(streak, activeDays.size)}</p>
+        </div>
+
+        <div className="week-band__item">
+          <p className="week-band__label">Check-in da semana</p>
+          {checkin ? (
+            <>
+              <p className="week-band__value">
+                Enviado <Badge tone="success" icon={<Check aria-hidden="true" />}>Seu mentor vai ler</Badge>
+              </p>
+              <Button variant="ghost" size="sm" onClick={() => navigate('/aluno/checkin')}>
+                Ver ou editar
+              </Button>
+            </>
+          ) : (
+            <>
+              <p className="week-band__hint week-band__hint--top">4 perguntas rápidas. Seu mentor lê antes de montar a próxima semana.</p>
+              <Button variant="secondary" iconLeft={<ClipboardCheck />} onClick={() => navigate('/aluno/checkin')}>
+                Fazer check-in
+              </Button>
+            </>
+          )}
+        </div>
+      </Card>
+
+      <p className="sr-only" aria-live="polite">
+        {actions.message}
+      </p>
+      <LogDialog
+        goal={actions.editing}
+        log={actions.editing ? logs[actions.editing.id] : undefined}
+        onClose={() => actions.setEditing(null)}
+        onSave={actions.saveDetails}
+      />
     </div>
   )
 }
 
-function NoTrack() {
+/** Mensagem curta de incentivo, sem exagero. */
+function encouragement(streak: number, daysThisWeek: number) {
+  if (streak >= 5) return 'Ritmo excelente. Lembre de descansar também.'
+  if (streak >= 2) return 'Bom ritmo. Mantenha a sequência amanhã.'
+  if (daysThisWeek > 0) return 'Um pouco por dia vale mais que muito de uma vez.'
+  return 'Marque uma meta hoje para começar a sequência.'
+}
+
+/* =========================================================
+   Primeiro acesso (sem trilha)
+   ========================================================= */
+function Welcome({ name }: { name: string }) {
   const navigate = useNavigate()
   return (
-    <div className="home">
-      <PageHeader eyebrow={today} title="Boas-vindas" meta={<ExampleNotice />} />
+    <div className="home2">
+      <section className="welcome welcome--first" aria-labelledby="saudacao">
+        <div className="welcome__main">
+          <p className="welcome__eyebrow">{todayLong}</p>
+          <h1 id="saudacao" className="welcome__title">
+            {greeting()}, {name.split(' ')[0]}.
+          </h1>
+          <p className="welcome__intro">
+            Aqui você organiza sua preparação com o seu mentor: metas da semana, materiais e a contagem até as suas provas. O
+            primeiro passo é montar sua trilha.
+          </p>
+          <div className="welcome__links">
+            <Button size="lg" className="welcome__cta" iconRight={<ArrowRight />} onClick={() => navigate('/aluno/trilha/editar')}>
+              Montar minha trilha
+            </Button>
+            <ExampleNotice />
+          </div>
+        </div>
+        <div className="welcome__progress welcome__progress--icon" aria-hidden="true">
+          <Map />
+        </div>
+      </section>
       <Card>
         <EmptyState
-          icon={<Map />}
-          title="Monte sua trilha"
-          description="Escolha os vestibulares que você vai prestar e qual é o seu foco. Leva menos de um minuto."
-          action={<Button onClick={() => navigate('/aluno/trilha')}>Começar</Button>}
+          icon={<Sparkles />}
+          size="compact"
+          title="Leva menos de um minuto"
+          description="Escolha os vestibulares, o seu foco, o curso e quantas horas por dia você tem. Seu mentor usa isso para planejar suas semanas."
         />
       </Card>
     </div>
@@ -220,18 +378,14 @@ function NoTrack() {
 
 function HomeSkeleton() {
   return (
-    <div className="home" aria-busy="true">
+    <div className="home2" aria-busy="true">
       <span className="sr-only">Carregando…</span>
-      <div className="home__header">
-        <Skeleton width="10rem" />
-        <div className="student-spacer-sm" />
-        <Skeleton width="16rem" height="2rem" />
-      </div>
-      <div className="home__grid">
-        <Skeleton shape="block" height="18rem" className="home__hero" />
-        <Skeleton shape="block" height="14rem" />
-        <Skeleton shape="block" height="14rem" className="home__calendar" />
+      <Skeleton shape="block" height="17rem" />
+      <div className="home2__grid">
+        <Skeleton shape="block" height="16rem" />
+        <Skeleton shape="block" height="16rem" />
       </div>
     </div>
   )
 }
+

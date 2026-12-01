@@ -23,6 +23,7 @@ import {
   Users,
 } from 'lucide-react'
 import {
+  Autocomplete,
   Badge,
   Button,
   Card,
@@ -34,6 +35,8 @@ import {
   Dialog,
   ErrorState,
   NumberStepper,
+  ProgressRing,
+  RatingScale,
   PageHeader,
   PageSection,
   Skeleton,
@@ -262,6 +265,8 @@ function ButtonsDemo() {
 }
 
 function FieldsDemo() {
+  const [exam, setExam] = useState<string | null>(null)
+  const [course, setCourse] = useState('')
   return (
     <div className="sg-form">
       <Field label="Nome completo" hint="Como seu mentor vai te ver na plataforma.">
@@ -274,14 +279,20 @@ function FieldsDemo() {
         <TextInput type="search" placeholder="Nome ou e-mail" icon={<Search />} />
       </Field>
       <Field label="Vestibular principal">
-        <Select defaultValue="">
-          <option value="" disabled>
-            Escolha um vestibular
-          </option>
-          <option>ENEM</option>
-          <option>Fuvest</option>
-          <option>Unicamp</option>
-        </Select>
+        <Select
+          value={exam}
+          onChange={setExam}
+          placeholder="Escolha um vestibular"
+          options={[
+            { value: 'enem', label: 'ENEM', description: 'Exame Nacional do Ensino Médio' },
+            { value: 'fuvest', label: 'Fuvest', description: 'USP' },
+            { value: 'unicamp', label: 'Unicamp' },
+            { value: 'uerj', label: 'UERJ' },
+          ]}
+        />
+      </Field>
+      <Field label="Curso" hint="Lista de sugestões própria: digite “me” para ver.">
+        <Autocomplete value={course} onChange={setCourse} suggestions={['Medicina', 'Medicina Veterinária', 'Direito', 'Engenharia']} placeholder="Ex.: Medicina" />
       </Field>
       <Field label="Qual foi sua maior dificuldade na semana?" optional>
         <Textarea placeholder="Escreva em poucas palavras" rows={3} />
@@ -431,6 +442,7 @@ function DialogDemo() {
 
 function ChoicesDemo({ theme }: { theme: string }) {
   const [hours, setHours] = useState(4)
+  const [rating, setRating] = useState<number | null>(3)
   return (
     <div className="sg-stack">
       <Row label="Cartões de escolha (vários / um só)">
@@ -439,6 +451,13 @@ function ChoicesDemo({ theme }: { theme: string }) {
           <ChoiceCard title="Fuvest" description="Várias escolhas" />
           <ChoiceCard type="radio" name={`sg-radio-${theme}`} title="Foco principal" description="Uma escolha só" defaultChecked aside={<Badge tone="info">Foco</Badge>} />
         </div>
+      </Row>
+      <RatingScale label="Escala de 1 a 5" labels={['Muito baixa', 'Baixa', 'Média', 'Alta', 'Muito alta']} value={rating} onChange={setRating} />
+      <Row label="Anel de progresso">
+        <ProgressRing percent={58} label="58% da semana">
+          <strong className="tabular">58%</strong>
+        </ProgressRing>
+        <ProgressRing percent={30} label="30%" size="sm" />
       </Row>
       <NumberStepper label="Horas de estudo por dia" value={hours} onChange={setHours} min={1} max={14} unit={(v) => (v === 1 ? 'hora por dia' : 'horas por dia')} />
       <Row label="Carregando">

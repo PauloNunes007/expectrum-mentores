@@ -62,7 +62,14 @@ export const SEED_EXAMS: Exam[] = [
 export const SEED_MENTOR_NAME = 'Mentor de exemplo'
 export const SEED_PHASE: Phase = 'aprofundamento'
 
-export const SEED_STUDENT_NAME = 'Aluno de exemplo'
+export const SEED_STUDENT_NAME = 'Ana Souza'
+
+/** Orientação da semana escrita pelo mentor (EXEMPLO). */
+export const SEED_ORIENTATION = {
+  text: 'Nesta semana o foco é ganhar ritmo em exatas. Faça as listas de Matemática antes da Física e anote as dúvidas para a nossa conversa de sexta.',
+  /** Link de vídeo de boas-vindas (YouTube). Vazio = sem vídeo. */
+  videoUrl: '',
+}
 
 /* ---------- Metas da semana (EXEMPLO) ----------
    Sempre geradas para a semana ATUAL. Metas de dias que já passaram

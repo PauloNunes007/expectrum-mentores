@@ -1,7 +1,8 @@
 .card {
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
+  box-shadow: var(--shadow-md);
   color: var(--color-text);
   min-width: 0;
 }
@@ -16,8 +17,14 @@
 .card--muted {
   background: var(--color-surface-muted);
   border-color: transparent;
+  box-shadow: none;
 }
-.card--outline { background: transparent; }
+/* Faixa de seção: tom azulado bem leve, diferente dos cartões brancos */
+.card--tint {
+  background: var(--color-surface-tint);
+  box-shadow: none;
+}
+.card--outline { background: transparent; box-shadow: none; }
 
 .card__header {
   display: flex;

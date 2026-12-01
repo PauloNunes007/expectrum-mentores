@@ -18,78 +18,82 @@ O resultado deve ser sofisticado, mas acolhedor; moderno, mas funcional.
 
 ## 2. IDENTIDADE CROMÁTICA
 
-A identidade principal será baseada em uma paleta de azul celeste, azul oceano e tons azulados suaves.
+> **Revisão de dezembro/2026, aprovada pelo Paulo:** a paleta ficou mais azul, viva e luminosa. O azul passa a fazer parte da estrutura da interface (barra lateral, painel de boas-vindas), não só de botões e detalhes. Os valores antigos, mais acinzentados, foram substituídos.
 
-A paleta deve transmitir tranquilidade, confiança, inteligência e profissionalismo.
+A identidade é um **azul institucional com luz**: oceano profundo para estrutura e confiança, azul médio para ação e céu luminoso para destaque, equilibrados por branco e tons quase brancos.
 
 ### Cores principais
 
 | Cor | Hexadecimal | Aplicação |
 |---|---|---|
-| Azul oceano | #315D78 | Identidade da marca, títulos e elementos principais |
-| Azul céu | #75B6D4 | Botões principais, ações e destaques |
-| Azul névoa | #B9DCEB | Elementos secundários e gráficos |
-| Azul gelo | #E8F2F7 | Superfícies de apoio e cartões destacados |
-| Off-white | #F5F8FA | Fundo principal do tema claro |
+| Oceano 800 | #123E5E | Estrutura institucional: barra lateral, início do degradê do painel de boas-vindas |
+| Oceano 700 | #18527A | Marca, títulos de destaque, texto de marca |
+| Azul 600 | #1F6FA8 | Botão principal e ações (texto branco) |
+| Céu 400 | #4FB3E8 | Destaques, ícones ativos, gráficos, anel de progresso, halo de foco |
+| Céu 200 | #BFE4F7 | Gráficos secundários, etapas concluídas |
+| Céu 100 | #E2F2FB | Superfícies de apoio, selos informativos, faixas de seção |
+| Névoa 50 | #F2F8FC | Fundo principal do tema claro |
 
 ### Cores complementares
 
 | Cor | Hexadecimal | Aplicação |
 |---|---|---|
-| Ardósia | #647C8C | Textos secundários e informações auxiliares |
-| Grafite azulado | #293945 | Textos principais no tema claro |
-| Cinza frio | #D9E5EA | Bordas, divisórias e elementos discretos |
+| Grafite | #1B2E3C | Texto principal no tema claro |
+| Texto secundário | #4E6A7E | Textos de apoio (passa 4,5:1 sobre o fundo e sobre o Céu 100) |
+| Borda | #DCE9F2 | Bordas e divisórias discretas, levemente azuladas |
+| Borda de campo | #738FA4 | Contorno de campos de formulário (3:1 sobre o branco) |
 | Branco | #FFFFFF | Cartões e superfícies |
 
 ### Regras de utilização
 
-- O azul deve ser a principal característica visual da marca.
-- Evitar utilizar azul saturado ou elétrico em grandes áreas.
-- Não transformar todos os componentes em elementos azuis.
-- Utilizar o azul claro para criar leveza e o azul escuro para profundidade.
-- Manter uma distribuição equilibrada entre superfícies neutras e elementos coloridos.
-- Verde suave pode ser utilizado pontualmente para indicar conquistas, resultados positivos e evolução.
-- Evitar introduzir várias cores de destaque sem necessidade funcional.
+- O azul é a principal característica visual da marca e aparece também em **áreas estruturais** (barra lateral e painel de boas-vindas).
+- No máximo **um bloco azul forte por tela** (o painel de destaque). O restante equilibra com branco e tons quase brancos.
+- O Céu 400 nunca recebe texto branco por cima (contraste baixo). Sobre ele, use texto grafite/noite.
+- Verde suave só para conquistas, resultados positivos e "feito". Âmbar só para atenção e atraso.
+- Não introduzir cores de destaque fora desta tabela.
+
+### Profundidade e gradientes
+
+- **Permitido:** degradês **dentro da mesma família de azul** (oceano → azul médio), apenas no **fundo da página** (muito sutil, mais azulado no topo) e no **painel de destaque** da tela.
+- **Permitido:** textura de pontos **quase imperceptível** (opacidade abaixo de 10%) no fundo e no painel de destaque.
+- **Proibido:** degradês com outras cores (roxo, rosa, verde), brilhos, manchas coloridas, efeito de vidro exagerado e neon.
+- A profundidade vem de **camadas**: fundo com leve tonalidade → cartões brancos com sombra suave → painel azul de destaque.
 
 ## 3. SISTEMA DE TEMAS: CLARO E ESCURO
 
-A plataforma deve oferecer dois temas completos, mantendo a mesma identidade visual em ambos.
-
-O usuário deve poder alternar entre:
+A plataforma oferece dois temas completos, com a mesma identidade:
 - Tema claro.
 - Tema escuro.
 - Tema automático, seguindo a preferência do sistema operacional.
 
 ### Tema claro
 
-- Fundo principal: #F5F8FA.
-- Cartões: #FFFFFF.
-- Superfícies secundárias: #E8F2F7.
-- Azul principal: #315D78.
-- Destaques: #75B6D4.
-- Texto principal: #293945.
-- Texto secundário: #647C8C.
-- Bordas: #D9E5EA.
-
-O resultado deve ser claro, confortável e visualmente leve, evitando o branco excessivamente brilhante.
+- Fundo principal: #F2F8FC, com degradê sutil para #E2F1FA no topo.
+- Cartões: #FFFFFF, com borda #DCE9F2 e sombra suave azulada.
+- Faixas e superfícies de apoio: #E2F2FB / #F5FAFE.
+- Barra lateral: Oceano 800 #123E5E, com texto #C9E6F6 e item ativo em Céu 400.
+- Botão principal: Azul 600 #1F6FA8 com texto branco.
+- Destaques: Céu 400 #4FB3E8.
+- Texto principal: #1B2E3C. Texto secundário: #4E6A7E.
 
 ### Tema escuro
 
-O tema escuro deve possuir personalidade própria, utilizando grafite azulado em vez de preto absoluto.
+O tema escuro é **azul-noite**, não cinza: tem personalidade própria e continua sem preto absoluto.
 
 | Elemento | Cor |
 |---|---|
-| Fundo principal | #19232D |
-| Cartões | #263541 |
-| Superfícies elevadas | #405363 |
-| Destaques | #75B6D4 |
-| Texto principal | #F1F5F7 |
-| Texto secundário | #B9C8D2 |
-| Bordas | #354654 |
+| Fundo principal | #0C1B28 |
+| Cartões | #132A3D |
+| Superfícies elevadas | #1B3A54 |
+| Barra lateral | #08151F |
+| Botão principal e destaques | #6CC6F0 (texto #0C1B28) |
+| Texto de marca | #9AD8F5 |
+| Texto principal | #EEF6FB |
+| Texto secundário | #A7C0D2 |
+| Bordas | #21405A |
+| Painel de destaque | degradê #123B5C → #1B5A8A |
 
-O tema escuro deve ser sofisticado, confortável e discreto, com profundidade visual entre os diferentes níveis de superfície.
-
-Evitar fundos completamente pretos, contrastes excessivamente agressivos e cores muito saturadas.
+Evitar fundos completamente pretos, contrastes agressivos e cores fora da família azul.
 
 ## 4. TIPOGRAFIA
 
@@ -131,7 +135,7 @@ Evitar:
 - Cartões excessivamente arredondados.
 - Sombras fortes.
 - Efeitos de vidro exagerados.
-- Gradientes decorativos sem função.
+- Gradientes decorativos sem função (os degradês permitidos estão na seção 2).
 - Muitos cartões pequenos competindo pela atenção.
 
 Os componentes devem parecer parte de um mesmo sistema visual.
@@ -226,17 +230,18 @@ A interface deve parecer um produto profissional pronto para ser utilizado por a
 
 ## 11. AJUSTES OBRIGATÓRIOS DE CONTRASTE (ACESSIBILIDADE)
 
-Algumas combinações da paleta original não atingem o contraste mínimo de leitura (WCAG AA, 4,5 para texto normal). Aplicar estas regras.
+Todos os pares de texto e fundo precisam atingir WCAG AA (4,5:1 para texto normal; 3:1 para bordas de campos e elementos gráficos).
 
-- **Botão principal no tema claro** usa fundo Azul oceano #315D78 com texto branco (contraste aproximado de 7 para 1). Não usar texto branco sobre Azul céu #75B6D4, porque o contraste fica perto de 2,2 para 1 e é ilegível.
-- **Azul céu #75B6D4 no tema claro** serve para destaques, ícones, bordas de foco, gráficos e estados ativos. Se for usado como fundo de botão, o texto deve ser Grafite azulado #293945.
-- **Botão principal no tema escuro** pode usar fundo Azul céu #75B6D4 com texto #19232D.
-- **Texto secundário Ardósia #647C8C** fica com contraste perto de 4,1 sobre o fundo #F5F8FA. Escurecer levemente o token de texto secundário até passar de 4,5 (por exemplo em torno de #5A7182), mantendo o tom.
-- Conferir o contraste de todos os pares de texto e fundo dos dois temas ao criar os tokens, e corrigir o token, nunca o componente isolado.
+- **Botão principal no tema claro:** Azul 600 #1F6FA8 com texto branco (cerca de 5,4:1).
+- **Céu 400 #4FB3E8 no tema claro** é para destaques, ícones, gráficos e foco. Nunca com texto branco por cima (cerca de 2,4:1). Se virar fundo, o texto é #0F2A3D.
+- **Botão principal no tema escuro:** #6CC6F0 com texto #0C1B28 (cerca de 9:1).
+- **Texto sobre o painel azul de destaque:** branco ou #D6ECF8.
+- **Texto secundário #4E6A7E:** passa sobre o fundo (5,3:1) e sobre o Céu 100 (5,0:1).
+- O contraste é conferido pela tabela ao vivo da página `/style-guide`. Se algum par reprovar, corrija o **token**, nunca o componente isolado.
 
 ## 12. ANTI PADRÕES (O QUE DÁ CARA DE "FEITO POR IA")
 
-- Gradientes roxo e azul, brilhos e fundos com manchas coloridas
+- Gradientes roxo e azul (ou qualquer mistura fora da família azul), brilhos e fundos com manchas coloridas
 - Emojis no lugar de ícones (usar um único conjunto de ícones de traço fino, como Lucide)
 - Todos os cartões iguais, com sombra e cantos muito arredondados
 - Seção "hero" genérica com frase de efeito e três cartões de recursos

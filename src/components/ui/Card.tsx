@@ -6,9 +6,10 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
   /**
    * - default: superfície branca com borda discreta.
    * - muted: fundo azul gelo, para destacar um cartão (use com moderação).
+   * - tint: faixa de seção com tom azulado leve.
    * - outline: sem fundo, só borda (agrupamentos secundários).
    */
-  variant?: 'default' | 'muted' | 'outline'
+  variant?: 'default' | 'muted' | 'tint' | 'outline'
   padding?: 'md' | 'lg'
   /** Elemento HTML usado (section, article, li...). */
   as?: 'div' | 'section' | 'article' | 'li'

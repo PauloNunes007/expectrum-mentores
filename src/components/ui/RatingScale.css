@@ -1,0 +1,36 @@
+.rating { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; border: 0; min-width: 0; }
+.rating .field__label { padding: 0; margin-bottom: var(--space-1); }
+.rating__options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); }
+.rating__option { position: relative; display: flex; }
+.rating__input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.rating__face {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 3.5rem;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+.rating__face:hover { border-color: var(--color-accent-strong); background: var(--color-surface-hover); }
+.rating__number { font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--weight-bold); color: var(--color-text); }
+/* Os rótulos de cada opção só aparecem em telas maiores; no celular, só as pontas */
+.rating__text { display: none; font-size: var(--text-xs); color: var(--color-text-muted); text-align: center; padding: 0 var(--space-1); }
+.rating__input:checked + .rating__face { background: var(--color-primary); border-color: var(--color-primary); }
+.rating__input:checked + .rating__face .rating__number,
+.rating__input:checked + .rating__face .rating__text { color: var(--color-text-on-primary); }
+.rating__input:focus-visible + .rating__face { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+.rating--error .rating__face { border-color: var(--color-danger); }
+.rating__ends { display: flex; justify-content: space-between; font-size: var(--text-xs); color: var(--color-text-muted); }
+@media (min-width: 640px) {
+  .rating__face { min-height: 4.25rem; }
+  .rating__text { display: block; }
+  .rating__ends { display: none; }
+}

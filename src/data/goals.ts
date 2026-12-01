@@ -65,3 +65,31 @@ export function weekRangeLabel(weekStart: string) {
   const f = (iso: string) => shortRange.format(parseDate(iso)).replace('.', '').replace(' de ', ' ')
   return `${f(weekStart)} – ${f(addDays(weekStart, 6))}`
 }
+
+/** Dias da semana (0 = segunda) em que houve pelo menos um registro. */
+export function activeWeekdays(logs: GoalLog[], weekStart: string) {
+  const days = new Set<number>()
+  for (const l of logs) {
+    const offset = Math.round((parseDate(l.doneOn).getTime() - parseDate(weekStart).getTime()) / 86_400_000)
+    if (offset >= 0 && offset < 7) days.add(offset)
+  }
+  return days
+}
+
+/** Dias seguidos com registro, terminando hoje (ou ontem, se hoje ainda não teve). */
+export function currentStreak(logs: GoalLog[], today = todayISO()) {
+  const dates = new Set(logs.map((l) => l.doneOn))
+  let day = dates.has(today) ? today : addDays(today, -1)
+  let count = 0
+  while (dates.has(day)) {
+    count++
+    day = addDays(day, -1)
+  }
+  return count
+}
+
+/** "Bom dia", "Boa tarde" ou "Boa noite". */
+export function greeting(date = new Date()) {
+  const h = date.getHours()
+  return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'
+}

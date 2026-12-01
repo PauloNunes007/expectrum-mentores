@@ -4,5 +4,5 @@ import { useLocation } from 'react-router-dom'
 export function useIsActive(currentPath?: string) {
   const location = useLocation()
   const path = currentPath ?? location.pathname
-  return (to: string) => path === to || (to !== '/' && path.startsWith(`${to}/`))
+  return (to: string, end = false) => path === to || (!end && to !== '/' && path.startsWith(`${to}/`))
 }

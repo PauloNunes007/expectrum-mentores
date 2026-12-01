@@ -21,85 +21,112 @@
 [data-theme='dark']  { color-scheme: dark; }
 
 :root {
-  /* ---------- Paleta de marca (valores brutos, não use direto) ---------- */
-  --palette-ocean: #315d78;    /* Azul oceano */
-  --palette-sky: #75b6d4;      /* Azul céu */
-  --palette-mist: #b9dceb;     /* Azul névoa */
-  --palette-ice: #e8f2f7;      /* Azul gelo */
-  --palette-offwhite: #f5f8fa; /* Off-white */
-  --palette-graphite: #293945; /* Grafite azulado */
-  --palette-cold-gray: #d9e5ea;/* Cinza frio */
+  /* ---------- Paleta de marca (valores brutos, não use direto) ----------
+     Revisão dez/2026: azul institucional com luz (ver DESIGN.md, seção 2). */
+  --palette-ocean-800: #123e5e;
+  --palette-ocean-700: #18527a;
+  --palette-blue-600: #1f6fa8;
+  --palette-sky-400: #4fb3e8;
+  --palette-sky-200: #bfe4f7;
+  --palette-sky-100: #e2f2fb;
+  --palette-mist-50: #f2f8fc;
+  --palette-graphite: #1b2e3c;
   --palette-white: #ffffff;
-  --palette-night-900: #19232d;
-  --palette-night-800: #263541;
-  --palette-night-700: #405363;
-  --palette-night-600: #354654;
-  --palette-night-text: #f1f5f7;
-  --palette-night-text-2: #b9c8d2;
+  --palette-night-950: #08151f;
+  --palette-night-900: #0c1b28;
+  --palette-night-800: #132a3d;
+  --palette-night-700: #1b3a54;
+  --palette-night-border: #21405a;
+  --palette-night-sky: #6cc6f0;
+  --palette-night-brand: #9ad8f5;
+  --palette-night-text: #eef6fb;
+  --palette-night-text-2: #a7c0d2;
+
+  /* ---------- Fundo em camadas ---------- */
+  --color-bg: light-dark(var(--palette-mist-50), var(--palette-night-900));
+  /* Tom do topo do degradê do fundo (bem sutil) */
+  --color-bg-top: light-dark(#e2f1fa, #0f2436);
+  /* Textura de pontos quase imperceptível */
+  --color-bg-dot: light-dark(rgb(24 82 122 / 0.06), rgb(108 198 240 / 0.05));
+  --bg-page: radial-gradient(var(--color-bg-dot) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(180deg, var(--color-bg-top) 0, var(--color-bg) 26rem) no-repeat;
 
   /* ---------- Superfícies ---------- */
-  --color-bg: light-dark(var(--palette-offwhite), var(--palette-night-900));
   --color-surface: light-dark(var(--palette-white), var(--palette-night-800));
-  /* Superfície de apoio / cartão destacado */
-  --color-surface-muted: light-dark(var(--palette-ice), var(--palette-night-700));
-  /* Superfície elevada (menus, itens ativos) */
+  /* Superfície de apoio / faixas de seção */
+  --color-surface-muted: light-dark(var(--palette-sky-100), var(--palette-night-700));
+  --color-surface-tint: light-dark(#f5fafe, #163049);
+  /* Superfície elevada (menus suspensos, item ativo) */
   --color-surface-raised: light-dark(var(--palette-white), var(--palette-night-700));
-  --color-surface-hover: light-dark(#eef5f9, #2d3e4b);
+  --color-surface-hover: light-dark(#eaf5fc, #18334a);
   /* Trilho de controles segmentados (abas e seletor de tema) */
-  --color-segment-track: light-dark(var(--palette-ice), var(--palette-night-900));
+  --color-segment-track: light-dark(var(--palette-sky-100), var(--palette-night-900));
+
+  /* ---------- Estrutura institucional (barra lateral) ---------- */
+  --color-sidebar: light-dark(var(--palette-ocean-800), var(--palette-night-950));
+  --color-sidebar-text: light-dark(#c9e6f6, var(--palette-night-text-2));
+  --color-sidebar-text-strong: var(--palette-white);
+  --color-sidebar-hover: rgb(255 255 255 / 0.07);
+  --color-sidebar-active: rgb(79 179 232 / 0.2);
+  --color-sidebar-border: light-dark(transparent, var(--palette-night-border));
+
+  /* ---------- Painel de destaque (degradê na mesma família de azul) ---------- */
+  --color-hero-a: light-dark(#15476b, #123b5c);
+  --color-hero-b: light-dark(var(--palette-blue-600), #1b5a8a);
+  --color-hero-text: var(--palette-white);
+  --color-hero-text-2: #e8f5fc;
+  --color-hero-line: rgb(255 255 255 / 0.18);
+  --color-hero-glass: rgb(255 255 255 / 0.08);
+  --color-hero-glass-border: rgb(255 255 255 / 0.14);
+  --color-hero-dot: rgb(255 255 255 / 0.09);
+  --bg-hero: linear-gradient(120deg, var(--color-hero-a) 0%, var(--color-hero-b) 100%);
 
   /* ---------- Texto ---------- */
   --color-text: light-dark(var(--palette-graphite), var(--palette-night-text));
-  /* Ardósia escurecida: 4,86:1 sobre o azul gelo, 5,2 sobre o fundo (seção 11) */
-  --color-text-muted: light-dark(#536c7c, var(--palette-night-text-2));
-  /* Títulos e marca: oceano no claro, névoa no escuro (oceano some no escuro) */
-  --color-text-brand: light-dark(var(--palette-ocean), var(--palette-mist));
+  --color-text-muted: light-dark(#4e6a7e, var(--palette-night-text-2));
+  --color-text-brand: light-dark(var(--palette-ocean-700), var(--palette-night-brand));
   --color-text-on-primary: light-dark(var(--palette-white), var(--palette-night-900));
+  /* Texto sobre o Céu 400 (nunca branco) */
+  --color-text-on-accent: #0f2a3d;
 
   /* ---------- Marca e ação ---------- */
-  /* Botão principal: oceano + branco no claro; céu + grafite no escuro */
-  --color-primary: light-dark(var(--palette-ocean), var(--palette-sky));
-  --color-primary-hover: light-dark(#28506a, #8cc3dc);
-  --color-primary-active: light-dark(#21445a, #a3cfe3);
-  /* Azul céu: destaques, ícones, gráficos, estados ativos */
-  --color-accent: var(--palette-sky);
-  --color-accent-soft: light-dark(var(--palette-ice), #2b4555);
-  --color-accent-strong: light-dark(var(--palette-ocean), var(--palette-sky));
+  --color-primary: light-dark(var(--palette-blue-600), var(--palette-night-sky));
+  --color-primary-hover: light-dark(#1a5f91, #8ad2f3);
+  --color-primary-active: light-dark(#16527d, #a6ddf6);
+  --color-accent: light-dark(var(--palette-sky-400), var(--palette-night-sky));
+  --color-accent-soft: light-dark(var(--palette-sky-100), #17364f);
+  --color-accent-strong: light-dark(var(--palette-blue-600), var(--palette-night-sky));
 
   /* ---------- Bordas ---------- */
-  --color-border: light-dark(var(--palette-cold-gray), var(--palette-night-600));
-  /* Borda de campos de formulário: >= 3:1 contra o fundo (acessibilidade) */
-  --color-border-strong: light-dark(#7a909e, #6a8090);
-  --color-focus: light-dark(var(--palette-ocean), var(--palette-sky));
-  --color-focus-halo: light-dark(rgb(117 182 212 / 0.45), rgb(117 182 212 / 0.35));
+  --color-border: light-dark(#dce9f2, var(--palette-night-border));
+  /* Borda de campos de formulário: >= 3:1 contra o cartão */
+  --color-border-strong: light-dark(#738fa4, #5d7f98);
+  --color-focus: light-dark(var(--palette-blue-600), var(--palette-night-sky));
+  --color-focus-halo: light-dark(rgb(79 179 232 / 0.35), rgb(108 198 240 / 0.3));
 
   /* Fundo escurecido atrás de janelas sobrepostas */
-  --color-overlay: light-dark(rgb(41 57 69 / 0.45), rgb(10 16 22 / 0.65));
+  --color-overlay: light-dark(rgb(18 62 94 / 0.4), rgb(4 10 16 / 0.7));
 
   /* ---------- Status (uso funcional apenas) ---------- */
-  /* Em dia / concluído — verde suave */
-  --color-success: light-dark(#2f6b4f, #8fd1ae);
-  --color-success-soft: light-dark(#e3f1ea, #1f3a30);
-  --color-success-solid: light-dark(#3f8a66, #6fbf95);
-  /* Atenção — âmbar discreto */
-  --color-warning: light-dark(#7a5a12, #e6c27a);
-  --color-warning-soft: light-dark(#f7edd5, #3d3320);
-  --color-warning-solid: light-dark(#b8892a, #d4ad5c);
-  /* Sumido / erro — terracota discreto */
-  --color-danger: light-dark(#9a3f2e, #eba393);
-  --color-danger-soft: light-dark(#f6e3de, #43282a);
-  --color-danger-solid: light-dark(#b5543f, #d98571);
-  /* Informativo / neutro */
-  --color-info: light-dark(var(--palette-ocean), var(--palette-mist));
-  --color-info-soft: light-dark(var(--palette-ice), #2b4555);
-  --color-neutral: light-dark(#536c7c, var(--palette-night-text-2));
-  --color-neutral-soft: light-dark(#edf2f5, #31424f);
+  --color-success: light-dark(#256a4c, #7fd3aa);
+  --color-success-soft: light-dark(#e1f3ea, #163a2f);
+  --color-success-solid: light-dark(#3a8f69, #5fc193);
+  --color-warning: light-dark(#7a5300, #f0c674);
+  --color-warning-soft: light-dark(#fbefd5, #3a2e14);
+  --color-warning-solid: light-dark(#c08a1c, #d9ac4f);
+  --color-danger: light-dark(#a23c2a, #f0a594);
+  --color-danger-soft: light-dark(#fbe6e1, #432325);
+  --color-danger-solid: light-dark(#c0533d, #e0866f);
+  --color-info: light-dark(var(--palette-ocean-700), var(--palette-night-brand));
+  --color-info-soft: light-dark(var(--palette-sky-100), #17364f);
+  --color-neutral: light-dark(#4e6a7e, var(--palette-night-text-2));
+  --color-neutral-soft: light-dark(#eaf2f7, #1b3348);
 
   /* ---------- Progresso e gráficos ---------- */
-  --color-track: light-dark(var(--palette-ice), var(--palette-night-700));
-  --color-chart-1: light-dark(var(--palette-ocean), var(--palette-sky));
-  --color-chart-2: light-dark(var(--palette-sky), var(--palette-mist));
-  --color-chart-3: light-dark(var(--palette-mist), #5f7f94);
+  --color-track: light-dark(var(--palette-sky-100), var(--palette-night-700));
+  --color-chart-1: light-dark(var(--palette-blue-600), var(--palette-night-sky));
+  --color-chart-2: light-dark(var(--palette-sky-400), var(--palette-night-brand));
+  --color-chart-3: light-dark(var(--palette-sky-200), #3d6684);
 
   /* ---------- Tipografia ---------- */
   --font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -148,11 +175,14 @@
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
+  --radius-xl: 18px;   /* painéis de destaque */
   --radius-full: 999px;
 
   /* ---------- Sombras (sempre discretas) ---------- */
-  --shadow-sm: 0 1px 2px light-dark(rgb(41 57 69 / 0.06), rgb(0 0 0 / 0.25));
-  --shadow-md: 0 4px 14px light-dark(rgb(41 57 69 / 0.08), rgb(0 0 0 / 0.3));
+  --shadow-sm: 0 1px 2px light-dark(rgb(18 62 94 / 0.06), rgb(0 0 0 / 0.3));
+  --shadow-md: 0 1px 2px light-dark(rgb(18 62 94 / 0.05), rgb(0 0 0 / 0.25)),
+    0 8px 24px light-dark(rgb(18 62 94 / 0.07), rgb(0 0 0 / 0.25));
+  --shadow-lg: 0 16px 40px light-dark(rgb(18 62 94 / 0.16), rgb(0 0 0 / 0.45));
 
   /* ---------- Tamanhos ---------- */
   --control-sm: 2rem;      /* 32 */

@@ -6,6 +6,8 @@ export interface NavItem {
   icon: ReactNode
   /** Número de pendências (ex.: alunos em atenção). */
   badge?: number
+  /** Ativo só no caminho exato (não nas subpáginas). */
+  end?: boolean
 }
 
 export interface NavProps {

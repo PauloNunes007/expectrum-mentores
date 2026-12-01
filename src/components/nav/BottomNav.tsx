@@ -11,7 +11,7 @@ export function BottomNav({ items, currentPath, onNavigate, className }: NavProp
       <ul className="bottom-nav__list">
         {items.map((item) => (
           <li key={item.to}>
-            <NavLinkItem item={item} active={isActive(item.to)} className="bottom-nav__link" onNavigate={onNavigate} />
+            <NavLinkItem item={item} active={isActive(item.to, item.end)} className="bottom-nav__link" onNavigate={onNavigate} />
           </li>
         ))}
       </ul>

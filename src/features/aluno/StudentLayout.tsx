@@ -11,7 +11,8 @@ import './student.css'
  */
 export function StudentLayout() {
   const { pathname } = useLocation()
-  const current = studentNav.find((i) => i.to === pathname) ?? studentNav[0]
+  const extraTitles: Record<string, string> = { '/aluno/trilha': 'Sua trilha' }
+  const title = studentNav.find((i) => i.to === pathname)?.label ?? extraTitles[pathname] ?? 'Início'
   const user = getCurrentUser()
 
   return (
@@ -21,7 +22,7 @@ export function StudentLayout() {
       </a>
       <Sidebar items={studentNav} className="student-shell__sidebar" footer={<UserChip name={user.name} role={user.role} />} />
       <div className="student-shell__main">
-        <TopBar title={current.label} leading={<Brand compact />} className="student-shell__topbar" />
+        <TopBar title={title} leading={<Brand compact />} className="student-shell__topbar" />
         <main id="conteudo" className="student-page">
           <Outlet />
         </main>

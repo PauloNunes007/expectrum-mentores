@@ -6,10 +6,9 @@ import {
   type InputHTMLAttributes,
   type ReactElement,
   type ReactNode,
-  type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react'
-import { AlertCircle, Check, ChevronDown } from 'lucide-react'
+import { AlertCircle, Check } from 'lucide-react'
 import { cx } from './cx'
 import './Field.css'
 
@@ -22,7 +21,7 @@ interface FieldProps {
   /** Marca o campo como opcional (preferimos marcar o opcional, não o obrigatório). */
   optional?: boolean
   className?: string
-  /** O controle (TextInput, Textarea ou Select). Recebe id e aria-* automaticamente. */
+  /** O controle (TextInput, Textarea, Select ou Autocomplete). Recebe id e aria-* automaticamente. */
   children: ReactElement<Record<string, unknown>>
 }
 
@@ -89,19 +88,6 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function T
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(
   function Textarea({ className, rows = 4, ...rest }, ref) {
     return <textarea ref={ref} rows={rows} className={cx('control', 'control--textarea', className)} {...rest} />
-  },
-)
-
-export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(
-  function Select({ className, children, ...rest }, ref) {
-    return (
-      <div className="control-wrap">
-        <select ref={ref} className={cx('control', 'control--select', className)} {...rest}>
-          {children}
-        </select>
-        <ChevronDown className="control-wrap__chevron" aria-hidden="true" />
-      </div>
-    )
   },
 )
 

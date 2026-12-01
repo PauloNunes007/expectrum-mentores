@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom'
 import { AlertCircle, ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import { Brand, TopBar } from '../../components/nav'
 import {
+  Autocomplete,
   Badge,
   Button,
   ChoiceCard,
@@ -17,7 +18,6 @@ import {
   NumberStepper,
   ProgressBar,
   Skeleton,
-  TextInput,
 } from '../../components/ui'
 import { getStudentTrack, listExams, saveStudentTrack } from '../../data/api'
 import { formatShortDate, nextStage } from '../../data/exams'
@@ -208,23 +208,17 @@ function TrackForm({ exams, initial }: { exams: Exam[]; initial: StudentTrack | 
         {step === 2 && (
           <div className="onboarding__fields">
             <Field label="Curso que você quer fazer" hint="Se ainda estiver em dúvida, coloque o mais provável." error={error ?? undefined}>
-              <TextInput
+              <Autocomplete
                 value={course}
-                onChange={(e) => {
+                onChange={(v) => {
                   setError(null)
-                  setCourse(e.target.value)
+                  setCourse(v)
                 }}
-                list="sugestoes-curso"
+                suggestions={COURSE_SUGGESTIONS}
                 placeholder="Ex.: Medicina"
-                autoComplete="off"
                 maxLength={80}
               />
             </Field>
-            <datalist id="sugestoes-curso">
-              {COURSE_SUGGESTIONS.map((c) => (
-                <option key={c} value={c} />
-              ))}
-            </datalist>
             <NumberStepper
               label="Horas de estudo por dia"
               value={hours}

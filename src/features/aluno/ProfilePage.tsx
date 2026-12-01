@@ -18,7 +18,7 @@ export function ProfilePage() {
       <Card as="section">
         <CardHeader title="Trilha" description="Vestibulares, foco, curso e horas por dia." level={2} />
         <div className="student-spacer" />
-        <Button variant="secondary" iconLeft={<Map />} onClick={() => navigate('/aluno/trilha')}>
+        <Button variant="secondary" iconLeft={<Map />} onClick={() => navigate('/aluno/trilha/editar')}>
           Editar trilha
         </Button>
       </Card>

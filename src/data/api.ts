@@ -5,8 +5,8 @@
  * navegador. Quando o Supabase estiver pronto, só ESTE arquivo muda:
  * as telas continuam iguais.
  */
-import { SEED_EXAMS, SEED_GOALS, SEED_LOGS, SEED_MENTOR_NAME, SEED_PHASE, SEED_STUDENT_NAME } from './seed'
-import type { Exam, GoalLog, StudentHome, StudentTrack, WeekPlan } from './types'
+import { SEED_EXAMS, SEED_GOALS, SEED_LOGS, SEED_MENTOR_NAME, SEED_ORIENTATION, SEED_PHASE, SEED_STUDENT_NAME } from './seed'
+import type { Checkin, Exam, GoalLog, StudentHome, StudentTrack, WeekOrientation, WeekPlan } from './types'
 
 /** Indica para as telas que os dados ainda são de exemplo. */
 export const USING_EXAMPLE_DATA = true
@@ -48,7 +48,7 @@ export async function getStudentHome(): Promise<StudentHome> {
 
 /** Pessoa conectada (por enquanto, de exemplo). */
 export function getCurrentUser() {
-  return { name: SEED_STUDENT_NAME, role: 'Aluno' }
+  return { name: SEED_STUDENT_NAME, role: 'Aluna' }
 }
 
 /* ---------- Metas da semana ---------- */
@@ -98,4 +98,39 @@ export async function undoGoal(goalId: string): Promise<void> {
   const stored = readStoredLogs()
   stored[goalId] = null
   writeStoredLogs(stored)
+}
+
+/* ---------- Orientação do mentor ---------- */
+
+export async function getWeekOrientation(): Promise<WeekOrientation | null> {
+  await wait(150)
+  return { mentorName: SEED_MENTOR_NAME, ...SEED_ORIENTATION }
+}
+
+/* ---------- Check-in semanal ---------- */
+
+const CHECKIN_KEY = 'exemplo:checkins'
+
+function readCheckins(): Record<string, Checkin> {
+  try {
+    return JSON.parse(localStorage.getItem(CHECKIN_KEY) ?? '{}')
+  } catch {
+    return {}
+  }
+}
+
+export async function getCheckin(weekStart: string): Promise<Checkin | null> {
+  await wait(150)
+  return readCheckins()[weekStart] ?? null
+}
+
+export async function saveCheckin(checkin: Checkin): Promise<void> {
+  await wait()
+  const all = readCheckins()
+  all[checkin.weekStart] = checkin
+  try {
+    localStorage.setItem(CHECKIN_KEY, JSON.stringify(all))
+  } catch {
+    throw new Error('Não foi possível salvar o check-in neste navegador.')
+  }
 }

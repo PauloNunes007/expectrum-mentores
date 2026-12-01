@@ -22,7 +22,7 @@ export function Sidebar({ items, currentPath, onNavigate, footer, className }: S
       <ul className="sidebar__list">
         {items.map((item) => (
           <li key={item.to}>
-            <NavLinkItem item={item} active={isActive(item.to)} className="sidebar__link" onNavigate={onNavigate} />
+            <NavLinkItem item={item} active={isActive(item.to, item.end)} className="sidebar__link" onNavigate={onNavigate} />
           </li>
         ))}
       </ul>

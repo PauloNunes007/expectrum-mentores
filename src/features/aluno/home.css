@@ -1,0 +1,295 @@
+/* Tela de entrada do aluno — nova identidade. Só tokens. */
+
+.home2 { display: flex; flex-direction: column; gap: var(--space-6); }
+@media (min-width: 1024px) { .home2 { gap: var(--space-8); } }
+
+/* =========================================================
+   Painel de boas-vindas (o único bloco azul forte da tela)
+   ========================================================= */
+.welcome {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-6);
+  border-radius: var(--radius-xl);
+  background: var(--bg-hero);
+  color: var(--color-hero-text);
+  box-shadow: var(--shadow-md);
+  isolation: isolate;
+}
+/* Textura de pontos que aparece só à direita */
+.welcome::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(var(--color-hero-dot) 1px, transparent 1px);
+  background-size: 18px 18px;
+  -webkit-mask-image: linear-gradient(100deg, transparent 35%, #000 100%);
+  mask-image: linear-gradient(100deg, transparent 35%, #000 100%);
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  .welcome {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    align-items: center;
+    gap: var(--space-12);
+    padding: var(--space-12) var(--space-12);
+  }
+}
+
+.welcome__main { display: flex; flex-direction: column; min-width: 0; }
+.welcome__eyebrow {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-hero-text-2);
+}
+.welcome__eyebrow::first-letter { text-transform: uppercase; }
+.welcome__title {
+  margin: var(--space-3) 0 var(--space-3);
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 2.875rem);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-hero-text);
+}
+.welcome__intro {
+  max-width: 36rem;
+  font-size: var(--text-lg);
+  line-height: var(--leading-normal);
+  color: var(--color-hero-text-2);
+}
+.welcome__intro strong { color: var(--color-hero-text); font-weight: var(--weight-semibold); }
+
+/* Linha da jornada */
+.journey {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.journey__step { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; font-size: var(--text-xs); color: var(--color-hero-text-2); }
+.journey__bar { height: 4px; border-radius: var(--radius-full); background: var(--color-hero-line); }
+.journey__step--done .journey__bar { background: var(--color-accent); }
+.journey__step--current .journey__bar {
+  background: linear-gradient(90deg, var(--color-hero-text) 0 50%, var(--color-hero-line) 50% 100%);
+}
+.journey__step--current { color: var(--color-hero-text); font-weight: var(--weight-semibold); }
+.journey__label { display: inline-flex; align-items: center; gap: var(--space-1); hyphens: auto; -webkit-hyphens: auto; }
+.journey__label svg { width: 13px; height: 13px; flex-shrink: 0; }
+.journey__here { font-size: 0.6875rem; font-weight: var(--weight-medium); opacity: 0.85; }
+/* Celular: só a fase atual e a prova aparecem escritas; as barras mostram o resto */
+@media (max-width: 639px) {
+  .journey__step { position: relative; }
+  .journey__step--done .journey__label,
+  .journey__step--next .journey__label,
+  .journey__here { display: none; }
+  .journey__bar { align-self: stretch; }
+  .journey__step--current .journey__label,
+  .journey__step--goal .journey__label { white-space: nowrap; hyphens: none; }
+  .journey__step--goal .journey__label { justify-content: flex-end; }
+  .journey__step--goal { align-items: flex-end; }
+}
+@media (min-width: 640px) {
+  .journey__step { font-size: var(--text-sm); }
+}
+
+.welcome__links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); margin-top: var(--space-8); }
+.welcome__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-hero-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  border-bottom: 1px solid var(--color-hero-line);
+  padding-bottom: 2px;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+.welcome__link:hover { border-bottom-color: var(--color-hero-text); }
+.welcome__link svg { width: var(--icon-sm); height: var(--icon-sm); }
+.welcome__link:focus-visible { outline-color: var(--color-hero-text); }
+.welcome .badge--neutral { background: var(--color-hero-glass); color: var(--color-hero-text-2); }
+.welcome__cta.btn--primary {
+  background: var(--color-hero-text);
+  color: var(--color-hero-a);
+}
+.welcome__cta.btn--primary:hover:not(:disabled) { background: var(--color-hero-text-2); }
+
+/* Progresso da semana (vidro discreto) */
+.welcome__progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-hero-glass);
+  border: var(--border-width) solid var(--color-hero-glass-border);
+}
+.welcome__progress .ring { width: 6rem; height: 6rem; }
+.welcome__percent {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-hero-text);
+}
+.welcome__percent-label { display: block; margin-top: 2px; font-size: 0.6875rem; color: var(--color-hero-text-2); }
+.welcome__progress-text { font-size: var(--text-sm); color: var(--color-hero-text-2); }
+@media (min-width: 1024px) {
+  .welcome__progress { flex-direction: column; text-align: center; padding: var(--space-8) var(--space-6); }
+  .welcome__progress .ring { width: 9.5rem; height: 9.5rem; }
+  .welcome__percent { font-size: var(--text-3xl); }
+  .welcome__percent-label { font-size: var(--text-xs); }
+}
+.welcome__progress--icon { justify-content: center; color: var(--color-hero-text-2); }
+.welcome__progress--icon svg { width: 4rem; height: 4rem; stroke-width: 1.25; }
+@media (max-width: 1023px) { .welcome__progress--icon { display: none; } }
+
+/* =========================================================
+   Grade abaixo do painel
+   ========================================================= */
+.home2__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+.home2__side { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+@media (min-width: 1024px) {
+  .home2__grid { grid-template-columns: minmax(0, 1fr) 22rem; gap: var(--space-8); align-items: start; }
+}
+@media (min-width: 1280px) {
+  .home2__grid { grid-template-columns: minmax(0, 1fr) 24rem; }
+}
+
+.home2__section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-5); }
+.home2__h2 { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xl); }
+.home2__sub { margin-top: var(--space-1); font-size: var(--text-sm); color: var(--color-text-muted); }
+.home2__more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+  padding: var(--space-1) 0;
+  color: var(--color-text-brand);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+.home2__more:hover { text-decoration: underline; }
+.home2__more svg { width: var(--icon-sm); height: var(--icon-sm); }
+
+/* Hoje: metas como linhas dentro do cartão (sem caixa dentro de caixa) */
+.today__list { gap: 0; }
+.today__list .goal {
+  border: 0;
+  border-radius: 0;
+  border-top: var(--border-width) solid var(--color-border);
+  background: transparent;
+  padding-left: 0;
+  margin-left: calc(var(--space-2) * -1);
+}
+.today__list .goal:first-child { border-top: 0; }
+.today__list .goal--atrasada { box-shadow: inset 3px 0 0 var(--color-warning-solid); padding-left: var(--space-2); }
+.today__free { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
+.today__free svg { width: var(--icon-md); height: var(--icon-md); flex-shrink: 0; }
+
+/* Orientação do mentor: citação com faixa lateral azul */
+.note {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-muted);
+  border-left: 4px solid var(--color-accent);
+}
+.note__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-accent-strong);
+  box-shadow: var(--shadow-sm);
+}
+.note__icon svg { width: var(--icon-md); height: var(--icon-md); }
+.note__body { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.note__title { font-size: var(--text-md); }
+.note__text { color: var(--color-text); line-height: var(--leading-normal); }
+.note__author { font-size: var(--text-sm); color: var(--color-text-muted); }
+.note__author::before { content: '— '; }
+
+/* Comece por aqui */
+.start__spark { width: var(--icon-md); height: var(--icon-md); color: var(--color-accent-strong); }
+.start .home2__h2 { font-size: var(--text-lg); }
+.note__title { font-size: var(--text-lg); }
+.start__steps { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.start__step { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-sm); }
+.start__step a { color: var(--color-text-brand); font-weight: var(--weight-semibold); }
+.start__step--done { color: var(--color-text-muted); }
+.start__marker {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-border-strong);
+  color: var(--color-text-on-primary);
+}
+.start__marker svg { width: 0.75rem; height: 0.75rem; stroke-width: 3; }
+.start__step--done .start__marker { background: var(--color-success-solid); border-color: var(--color-success-solid); }
+
+/* =========================================================
+   Faixa "Sua semana"
+   ========================================================= */
+.week-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+}
+@media (min-width: 768px) {
+  .week-band { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-10); }
+}
+.week-band__item { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); min-width: 0; }
+.week-band__item > .progress { width: 100%; margin-top: var(--space-1); }
+.week-band__label { font-size: var(--text-sm); color: var(--color-text-muted); }
+.week-band__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  color: var(--color-text);
+}
+.week-band__value > span:not(.badge) { font-family: var(--font-body); font-size: var(--text-sm); font-weight: var(--weight-regular); color: var(--color-text-muted); }
+.week-band__value .badge { align-self: center; font-family: var(--font-body); }
+.week-band__hint { font-size: var(--text-sm); color: var(--color-text-muted); }
+.week-band__hint--top { margin-bottom: var(--space-2); }
+
+/* Consistência: 7 bolinhas */
+.consistency { display: flex; gap: var(--space-2); margin: var(--space-1) 0 0; padding: 0; list-style: none; }
+.consistency__day {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+.consistency__day svg { width: 0.875rem; height: 0.875rem; stroke-width: 3; }
+.consistency__day--on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-text-on-accent); }
+.consistency__day--today { outline: 2px solid var(--color-accent-strong); outline-offset: 2px; }

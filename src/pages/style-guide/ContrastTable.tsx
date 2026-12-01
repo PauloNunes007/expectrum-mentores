@@ -18,6 +18,9 @@ const pairs = [
   { fg: '--color-danger', bg: '--color-danger-soft', label: 'Selo sumido', min: 4.5 },
   { fg: '--color-info', bg: '--color-info-soft', label: 'Selo informativo', min: 4.5 },
   { fg: '--color-border-strong', bg: '--color-surface', label: 'Borda de campo', min: 3 },
+  { fg: '--color-sidebar-text', bg: '--color-sidebar', label: 'Barra lateral', min: 4.5 },
+  { fg: '--color-hero-text-2', bg: '--color-hero-b', label: 'Texto no painel azul', min: 4.5 },
+  { fg: '--color-text-on-accent', bg: '--color-accent', label: 'Texto sobre o céu', min: 4.5 },
   { fg: '--color-focus', bg: '--color-bg', label: 'Anel de foco', min: 3 },
 ]
 

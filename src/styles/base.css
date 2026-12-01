@@ -16,7 +16,8 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  background: var(--color-bg);
+  background: var(--bg-page), var(--color-bg);
+  background-attachment: fixed;
   color: var(--color-text);
   font-family: var(--font-body);
   font-size: var(--text-md);
@@ -114,3 +115,22 @@ svg {
 @media (min-width: 1024px) {
   :root { --page-gutter: var(--space-12); }
 }
+
+/* Tudo que é clicável mostra a mãozinha */
+button:not(:disabled),
+[role='button'],
+[role='option'],
+[role='tab'],
+label[for],
+select,
+summary {
+  cursor: pointer;
+}
+
+/* Campos numéricos sem as setinhas nativas do navegador */
+input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Seleção de texto na cor da marca */
+::selection { background: var(--color-accent-soft); color: var(--color-text); }

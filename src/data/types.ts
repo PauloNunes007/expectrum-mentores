@@ -81,3 +81,24 @@ export interface WeekPlan {
   goals: WeeklyGoal[]
   logs: GoalLog[]
 }
+
+/* ---------- Comunicação e check-in ---------- */
+
+/** Orientação da semana publicada pelo mentor. */
+export interface WeekOrientation {
+  mentorName: string
+  text: string
+  videoUrl: string
+}
+
+/** Check-in semanal do aluno. Tabela `checkins`. */
+export interface Checkin {
+  weekStart: string
+  /** 1 (muito difícil) a 5 (ótima). */
+  weekRating: number
+  /** 1 (muito baixa) a 5 (muito alta). */
+  energy: number
+  difficulty: string
+  messageToMentor: string
+  sentAt: string
+}

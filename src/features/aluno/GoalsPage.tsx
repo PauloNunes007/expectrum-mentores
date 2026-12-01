@@ -9,8 +9,8 @@
 import { useMemo, useState } from 'react'
 import { CalendarOff, ChevronLeft, ChevronRight, Coffee } from 'lucide-react'
 import { Button, EmptyState, ErrorState, IconButton, PageHeader, ProgressBar, Skeleton } from '../../components/ui'
-import { getWeekPlan, saveGoalLog, undoGoal } from '../../data/api'
-import { addDays, DAY_LONG, DAY_SHORT, formatMinutes, goalStatus, startOfWeek, todayISO, weekdayIndex, weekRangeLabel } from '../../data/goals'
+import { getWeekPlan } from '../../data/api'
+import { addDays, DAY_LONG, DAY_SHORT, formatMinutes, startOfWeek, weekdayIndex, weekRangeLabel } from '../../data/goals'
 import { parseDate } from '../../data/exams'
 import type { GoalLog, GoalStatus, WeekPlan, WeeklyGoal } from '../../data/types'
 import { useAsync } from '../../hooks/useAsync'
@@ -18,6 +18,7 @@ import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { ExampleNotice } from './ExampleNotice'
 import { GoalItem } from './GoalItem'
 import { LogDialog } from './LogDialog'
+import { useGoalActions } from './useGoalActions'
 import './goals.css'
 
 export function GoalsPage() {
@@ -75,46 +76,10 @@ export function GoalsPage() {
 
 function WeekView({ plan, isCurrentWeek }: { plan: WeekPlan; isCurrentWeek: boolean }) {
   const wide = useMediaQuery('(min-width: 1200px)')
-  const today = todayISO()
-  const [logs, setLogs] = useState<Record<string, GoalLog>>(() => Object.fromEntries(plan.logs.map((l) => [l.goalId, l])))
+  const { logs, statusOf, toggle, saveDetails, editing, setEditing, message, today } = useGoalActions(plan.logs)
   const [selectedDay, setSelectedDay] = useState(isCurrentWeek ? weekdayIndex(today) : 0)
-  const [editing, setEditing] = useState<WeeklyGoal | null>(null)
-  const [message, setMessage] = useState('')
-
-  const statusOf = (g: WeeklyGoal): GoalStatus => goalStatus(g, logs[g.id], today)
   const byDay = useMemo(() => DAY_SHORT.map((_, d) => plan.goals.filter((g) => g.day === d)), [plan.goals])
   const anyDay = plan.goals.filter((g) => g.day === null)
-
-  // Marcar: um toque. Abre o registro opcional logo em seguida.
-  const toggle = async (goal: WeeklyGoal) => {
-    const previous = logs[goal.id]
-    if (previous) {
-      setLogs(({ [goal.id]: _removed, ...rest }) => rest)
-      setMessage(`${goal.subject} desmarcada.`)
-      try {
-        await undoGoal(goal.id)
-      } catch {
-        setLogs((l) => ({ ...l, [goal.id]: previous }))
-        setMessage('Não foi possível desmarcar. Tente de novo.')
-      }
-      return
-    }
-    const log: GoalLog = { goalId: goal.id, doneOn: today }
-    setLogs((l) => ({ ...l, [goal.id]: log }))
-    setMessage(`${goal.subject} marcada como feita.`)
-    try {
-      await saveGoalLog(log)
-      setEditing(goal)
-    } catch {
-      setLogs(({ [goal.id]: _removed, ...rest }) => rest)
-      setMessage('Não foi possível marcar. Tente de novo.')
-    }
-  }
-
-  const saveDetails = async (log: GoalLog) => {
-    await saveGoalLog(log)
-    setLogs((l) => ({ ...l, [log.goalId]: log }))
-  }
 
   const item = (g: WeeklyGoal, compact = false) => (
     <GoalItem key={g.id} goal={g} log={logs[g.id]} status={statusOf(g)} compact={compact} onToggle={() => toggle(g)} onEdit={() => setEditing(g)} />
