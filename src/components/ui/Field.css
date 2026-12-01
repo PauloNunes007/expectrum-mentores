@@ -1,0 +1,151 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.field__label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+.field__optional {
+  font-weight: var(--weight-regular);
+  color: var(--color-text-muted);
+}
+.field__hint {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.field__error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-danger);
+}
+.field__error svg {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+/* Controle base: input, textarea e select */
+.control {
+  width: 100%;
+  height: var(--control-lg);
+  padding: 0 var(--space-3);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-size: var(--text-md); /* 16px evita zoom automático no iPhone */
+  transition: border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+.control::placeholder { color: var(--color-text-muted); opacity: 1; }
+.control:hover:not(:disabled) { border-color: var(--color-text-muted); }
+.control:focus-visible {
+  outline: none;
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 3px var(--color-focus-halo);
+}
+.control:disabled {
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+.control[aria-invalid='true'] { border-color: var(--color-danger); }
+.control[aria-invalid='true']:focus-visible { box-shadow: 0 0 0 3px var(--color-danger-soft); }
+
+.control--textarea {
+  height: auto;
+  padding: var(--space-3);
+  line-height: var(--leading-normal);
+  resize: vertical;
+}
+
+.control-wrap { position: relative; }
+.control-wrap__icon {
+  position: absolute;
+  left: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+.control-wrap__icon svg { width: var(--icon-md); height: var(--icon-md); stroke-width: 1.75; }
+.control--with-icon { padding-left: calc(var(--space-3) + var(--icon-md) + var(--space-2)); }
+
+.control--select {
+  appearance: none;
+  padding-right: calc(var(--space-3) + var(--icon-md) + var(--space-2));
+  cursor: pointer;
+}
+.control-wrap__chevron {
+  position: absolute;
+  right: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--icon-md);
+  height: var(--icon-md);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+/* Checkbox */
+.check {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  cursor: pointer;
+  min-height: var(--control-md);
+}
+.check__input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.check__box {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-top: 1px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-on-primary);
+  transition: background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+.check__box svg {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  stroke-width: 3;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+.check:hover .check__box { border-color: var(--color-text-muted); }
+.check__input:checked + .check__box {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.check__input:checked + .check__box svg { opacity: 1; transform: scale(1); }
+.check__input:focus-visible + .check__box {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+.check__input:disabled + .check__box { opacity: 0.5; }
+.check__text { display: flex; flex-direction: column; gap: 2px; }
+.check__label { font-size: var(--text-md); color: var(--color-text); }
+.check__input:checked ~ .check__text .check__label { color: var(--color-text-muted); }
+.check__description { font-size: var(--text-sm); color: var(--color-text-muted); }

@@ -1,0 +1,178 @@
+/* =====================================================================
+   DESIGN TOKENS — fonte única de cores, fontes, espaçamentos, cantos,
+   sombras e movimento. Siga o DESIGN.md.
+
+   Como os temas funcionam:
+   - Cada cor é escrita UMA vez com light-dark(claro, escuro).
+   - O navegador escolhe o lado certo conforme o "color-scheme" do elemento.
+   - Sem atributo  -> tema automático (segue o sistema operacional).
+   - data-theme="light" / "dark" -> força o tema (na página toda ou só
+     num trecho, como na página /style-guide).
+
+   Regra de ouro: componentes usam SÓ os tokens semânticos (--color-*,
+   --space-*, etc.). Nunca escreva um hexadecimal fora deste arquivo.
+   Contraste conferido (WCAG AA). Se algo reprovar, corrija aqui.
+   ===================================================================== */
+
+:root {
+  color-scheme: light dark;
+}
+[data-theme='light'] { color-scheme: light; }
+[data-theme='dark']  { color-scheme: dark; }
+
+:root {
+  /* ---------- Paleta de marca (valores brutos, não use direto) ---------- */
+  --palette-ocean: #315d78;    /* Azul oceano */
+  --palette-sky: #75b6d4;      /* Azul céu */
+  --palette-mist: #b9dceb;     /* Azul névoa */
+  --palette-ice: #e8f2f7;      /* Azul gelo */
+  --palette-offwhite: #f5f8fa; /* Off-white */
+  --palette-graphite: #293945; /* Grafite azulado */
+  --palette-cold-gray: #d9e5ea;/* Cinza frio */
+  --palette-white: #ffffff;
+  --palette-night-900: #19232d;
+  --palette-night-800: #263541;
+  --palette-night-700: #405363;
+  --palette-night-600: #354654;
+  --palette-night-text: #f1f5f7;
+  --palette-night-text-2: #b9c8d2;
+
+  /* ---------- Superfícies ---------- */
+  --color-bg: light-dark(var(--palette-offwhite), var(--palette-night-900));
+  --color-surface: light-dark(var(--palette-white), var(--palette-night-800));
+  /* Superfície de apoio / cartão destacado */
+  --color-surface-muted: light-dark(var(--palette-ice), var(--palette-night-700));
+  /* Superfície elevada (menus, itens ativos) */
+  --color-surface-raised: light-dark(var(--palette-white), var(--palette-night-700));
+  --color-surface-hover: light-dark(#eef5f9, #2d3e4b);
+  /* Trilho de controles segmentados (abas e seletor de tema) */
+  --color-segment-track: light-dark(var(--palette-ice), var(--palette-night-900));
+
+  /* ---------- Texto ---------- */
+  --color-text: light-dark(var(--palette-graphite), var(--palette-night-text));
+  /* Ardósia escurecida: 4,86:1 sobre o azul gelo, 5,2 sobre o fundo (seção 11) */
+  --color-text-muted: light-dark(#536c7c, var(--palette-night-text-2));
+  /* Títulos e marca: oceano no claro, névoa no escuro (oceano some no escuro) */
+  --color-text-brand: light-dark(var(--palette-ocean), var(--palette-mist));
+  --color-text-on-primary: light-dark(var(--palette-white), var(--palette-night-900));
+
+  /* ---------- Marca e ação ---------- */
+  /* Botão principal: oceano + branco no claro; céu + grafite no escuro */
+  --color-primary: light-dark(var(--palette-ocean), var(--palette-sky));
+  --color-primary-hover: light-dark(#28506a, #8cc3dc);
+  --color-primary-active: light-dark(#21445a, #a3cfe3);
+  /* Azul céu: destaques, ícones, gráficos, estados ativos */
+  --color-accent: var(--palette-sky);
+  --color-accent-soft: light-dark(var(--palette-ice), #2b4555);
+  --color-accent-strong: light-dark(var(--palette-ocean), var(--palette-sky));
+
+  /* ---------- Bordas ---------- */
+  --color-border: light-dark(var(--palette-cold-gray), var(--palette-night-600));
+  /* Borda de campos de formulário: >= 3:1 contra o fundo (acessibilidade) */
+  --color-border-strong: light-dark(#7a909e, #6a8090);
+  --color-focus: light-dark(var(--palette-ocean), var(--palette-sky));
+  --color-focus-halo: light-dark(rgb(117 182 212 / 0.45), rgb(117 182 212 / 0.35));
+
+  /* ---------- Status (uso funcional apenas) ---------- */
+  /* Em dia / concluído — verde suave */
+  --color-success: light-dark(#2f6b4f, #8fd1ae);
+  --color-success-soft: light-dark(#e3f1ea, #1f3a30);
+  --color-success-solid: light-dark(#3f8a66, #6fbf95);
+  /* Atenção — âmbar discreto */
+  --color-warning: light-dark(#7a5a12, #e6c27a);
+  --color-warning-soft: light-dark(#f7edd5, #3d3320);
+  --color-warning-solid: light-dark(#b8892a, #d4ad5c);
+  /* Sumido / erro — terracota discreto */
+  --color-danger: light-dark(#9a3f2e, #eba393);
+  --color-danger-soft: light-dark(#f6e3de, #43282a);
+  --color-danger-solid: light-dark(#b5543f, #d98571);
+  /* Informativo / neutro */
+  --color-info: light-dark(var(--palette-ocean), var(--palette-mist));
+  --color-info-soft: light-dark(var(--palette-ice), #2b4555);
+  --color-neutral: light-dark(#536c7c, var(--palette-night-text-2));
+  --color-neutral-soft: light-dark(#edf2f5, #31424f);
+
+  /* ---------- Progresso e gráficos ---------- */
+  --color-track: light-dark(var(--palette-ice), var(--palette-night-700));
+  --color-chart-1: light-dark(var(--palette-ocean), var(--palette-sky));
+  --color-chart-2: light-dark(var(--palette-sky), var(--palette-mist));
+  --color-chart-3: light-dark(var(--palette-mist), #5f7f94);
+
+  /* ---------- Tipografia ---------- */
+  --font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Manrope Variable', 'Manrope', 'Inter Variable', system-ui, sans-serif;
+
+  /* Escala (rem = 16px) */
+  --text-xs: 0.75rem;    /* 12 — metadados */
+  --text-sm: 0.875rem;   /* 14 — auxiliar, rótulos */
+  --text-md: 1rem;       /* 16 — corpo */
+  --text-lg: 1.125rem;   /* 18 — corpo destacado */
+  --text-xl: 1.375rem;   /* 22 — título de cartão/seção */
+  --text-2xl: 1.75rem;   /* 28 — título de página */
+  --text-3xl: 2.25rem;   /* 36 — número de destaque */
+  --text-4xl: 3rem;      /* 48 — número grande (contagem regressiva) */
+
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-normal: 1.55;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --tracking-tight: -0.02em;
+  --tracking-wide: 0.06em;
+
+  /* ---------- Espaçamento (base 4px) ---------- */
+  --space-0: 0;
+  --space-1: 0.25rem;  /* 4 */
+  --space-2: 0.5rem;   /* 8 */
+  --space-3: 0.75rem;  /* 12 */
+  --space-4: 1rem;     /* 16 */
+  --space-5: 1.25rem;  /* 20 */
+  --space-6: 1.5rem;   /* 24 */
+  --space-8: 2rem;     /* 32 */
+  --space-10: 2.5rem;  /* 40 */
+  --space-12: 3rem;    /* 48 */
+  --space-16: 4rem;    /* 64 */
+
+  /* ---------- Cantos (levemente arredondados) ---------- */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+
+  /* ---------- Sombras (sempre discretas) ---------- */
+  --shadow-sm: 0 1px 2px light-dark(rgb(41 57 69 / 0.06), rgb(0 0 0 / 0.25));
+  --shadow-md: 0 4px 14px light-dark(rgb(41 57 69 / 0.08), rgb(0 0 0 / 0.3));
+
+  /* ---------- Tamanhos ---------- */
+  --control-sm: 2rem;      /* 32 */
+  --control-md: 2.5rem;    /* 40 */
+  --control-lg: 3rem;      /* 48 — alvo de toque confortável */
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --border-width: 1px;
+  --focus-width: 2px;
+  --content-max: 72rem;
+  --sidebar-width: 15rem;
+
+  /* ---------- Movimento (curto e discreto: 150–250 ms) ---------- */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ---------- Camadas ---------- */
+  --z-nav: 20;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

@@ -1,0 +1,28 @@
+.progress { display: flex; flex-direction: column; gap: var(--space-2); }
+.progress__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+.progress__label { color: var(--color-text-muted); }
+.progress__value { color: var(--color-text); font-weight: var(--weight-semibold); }
+
+.progress__track {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-track);
+}
+.progress--sm .progress__track { height: 0.375rem; }
+.progress--md .progress__track { height: 0.625rem; }
+
+.progress__fill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width var(--duration-slow) var(--ease-standard);
+}
+.progress--accent .progress__fill { background: var(--color-chart-1); }
+.progress--success .progress__fill { background: var(--color-success-solid); }
+.progress--warning .progress__fill { background: var(--color-warning-solid); }

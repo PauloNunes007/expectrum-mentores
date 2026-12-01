@@ -1,0 +1,78 @@
+.tabs__list {
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs__list::-webkit-scrollbar { display: none; }
+
+.tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+.tabs__tab svg { width: var(--icon-sm); height: var(--icon-sm); stroke-width: 1.75; }
+.tabs__tab:hover { color: var(--color-text); }
+.tabs__tab[aria-selected='true'] { color: var(--color-text); }
+
+.tabs__count {
+  min-width: 1.25rem;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-neutral-soft);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.25rem;
+  text-align: center;
+}
+.tabs__tab[aria-selected='true'] .tabs__count {
+  background: var(--color-accent-soft);
+  color: var(--color-text-brand);
+}
+
+.tabs__panel { padding-top: var(--space-5); }
+.tabs__panel:focus-visible { border-radius: var(--radius-sm); }
+
+/* Sublinhado */
+.tabs--underline .tabs__list {
+  border-bottom: var(--border-width) solid var(--color-border);
+  gap: var(--space-5);
+}
+.tabs--underline .tabs__tab {
+  height: var(--control-lg);
+  padding: 0 var(--space-1);
+  margin-bottom: calc(var(--border-width) * -1);
+  border-bottom: 2px solid transparent;
+}
+.tabs--underline .tabs__tab[aria-selected='true'] {
+  border-bottom-color: var(--color-accent-strong);
+}
+
+/* Segmentado */
+.tabs--segmented .tabs__list {
+  display: inline-flex;
+  max-width: 100%;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--color-segment-track);
+}
+.tabs--segmented .tabs__tab {
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+}
+.tabs--segmented .tabs__tab[aria-selected='true'] {
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-sm);
+}
