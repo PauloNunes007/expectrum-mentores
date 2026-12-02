@@ -1,3 +1,5 @@
+import { Suspense } from 'react'
+import { PageFallback } from '../../components/ui/PageFallback'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Bell } from 'lucide-react'
 import { BottomNav, Brand, Sidebar, TopBar } from '../../components/nav'
@@ -36,7 +38,9 @@ export function StudentLayout() {
           }
         />
         <main id="conteudo" className="student-page">
-          <Outlet />
+          <Suspense fallback={<PageFallback />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
       <BottomNav items={studentNav} className="student-shell__bottom" />

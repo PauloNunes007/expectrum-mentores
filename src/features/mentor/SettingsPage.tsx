@@ -2,7 +2,8 @@
  * Ajustes do mentor: regras do radar de abandono (em um lugar só) e aparência.
  */
 import { useState, type FormEvent } from 'react'
-import { Check, RotateCcw } from 'lucide-react'
+import { Check, ChevronRight, Library, RotateCcw } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { Button, Card, CardHeader, ErrorState, NumberStepper, PageHeader, Skeleton } from '../../components/ui'
 import { ThemeToggle } from '../../components/nav'
 import { getRadarRules, saveRadarRules } from '../../data/api'
@@ -22,6 +23,19 @@ export function SettingsPage() {
         {state.status === 'loading' && <Skeleton shape="block" height="24rem" />}
         {state.status === 'error' && <ErrorState onRetry={state.reload} />}
         {state.status === 'success' && <RulesForm initial={state.data} />}
+        <Card as="section">
+          <CardHeader
+            title="Matérias e assuntos"
+            description="O catálogo do ENEM que organiza metas, listas e a análise de desempenho. Esconda o que não usa e crie o que faltar."
+            level={2}
+          />
+          <div className="student-spacer" />
+          <Link to="/mentor/catalogo" className="btn btn--secondary btn--md">
+            <Library aria-hidden="true" />
+            Abrir o catálogo
+            <ChevronRight aria-hidden="true" />
+          </Link>
+        </Card>
         <Card as="section">
           <CardHeader title="Aparência" description="Automático segue o tema do seu computador ou celular." level={2} />
           <div className="student-spacer" />

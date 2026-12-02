@@ -1,32 +1,40 @@
+import { Suspense, lazy, type ComponentType } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { StyleGuidePage } from './pages/style-guide/StyleGuidePage'
+import { PageFallback } from './components/ui/PageFallback'
 import { StudentLayout } from './features/aluno/StudentLayout'
-import { HomePage } from './features/aluno/HomePage'
-import { TrackPage } from './features/aluno/TrackPage'
-import { ProfilePage } from './features/aluno/ProfilePage'
-import { GoalsPage } from './features/aluno/GoalsPage'
-import { CheckinPage } from './features/aluno/CheckinPage'
-import { MaterialsPage } from './features/aluno/MaterialsPage'
-import { MuralPage } from './features/aluno/MuralPage'
-import { TrackOverviewPage } from './features/aluno/TrackOverviewPage'
 import { MentorLayout } from './features/mentor/MentorLayout'
-import { DashboardPage } from './features/mentor/DashboardPage'
-import { StudentPage } from './features/mentor/StudentPage'
-import { SettingsPage } from './features/mentor/SettingsPage'
-import { WeekBuilderPage } from './features/mentor/WeekBuilderPage'
-import { LibraryPage } from './features/mentor/LibraryPage'
-import { MentorMuralPage } from './features/mentor/MentorMuralPage'
 import { ForgotPasswordPage, InvitePage, LinkMentorPage, LoginPage, ResetPasswordPage, SignupPage } from './auth/AuthPages'
 import { HomeRedirect, RequireRole } from './auth/RequireRole'
+
+/** Carrega o código de cada tela só quando ela é aberta (o site fica leve no celular). */
+function page<K extends string>(loader: () => Promise<Record<K, ComponentType>>, name: K) {
+  return lazy(() => loader().then((m) => ({ default: m[name] })))
+}
+const StyleGuidePage = page(() => import('./pages/style-guide/StyleGuidePage'), 'StyleGuidePage')
+const HomePage = page(() => import('./features/aluno/HomePage'), 'HomePage')
+const TrackPage = page(() => import('./features/aluno/TrackPage'), 'TrackPage')
+const ProfilePage = page(() => import('./features/aluno/ProfilePage'), 'ProfilePage')
+const GoalsPage = page(() => import('./features/aluno/GoalsPage'), 'GoalsPage')
+const CheckinPage = page(() => import('./features/aluno/CheckinPage'), 'CheckinPage')
+const MaterialsPage = page(() => import('./features/aluno/MaterialsPage'), 'MaterialsPage')
+const MuralPage = page(() => import('./features/aluno/MuralPage'), 'MuralPage')
+const TrackOverviewPage = page(() => import('./features/aluno/TrackOverviewPage'), 'TrackOverviewPage')
+const DashboardPage = page(() => import('./features/mentor/DashboardPage'), 'DashboardPage')
+const StudentPage = page(() => import('./features/mentor/StudentPage'), 'StudentPage')
+const SettingsPage = page(() => import('./features/mentor/SettingsPage'), 'SettingsPage')
+const WeekBuilderPage = page(() => import('./features/mentor/WeekBuilderPage'), 'WeekBuilderPage')
+const LibraryPage = page(() => import('./features/mentor/LibraryPage'), 'LibraryPage')
+const CatalogPage = page(() => import('./features/mentor/CatalogPage'), 'CatalogPage')
+const MentorMuralPage = page(() => import('./features/mentor/MentorMuralPage'), 'MentorMuralPage')
 
 /** Rotas do site. */
 export function App() {
   return (
     <Routes>
-      <Route path="/style-guide" element={<StyleGuidePage />} />
+      <Route path="/style-guide" element={<Suspense fallback={<PageFallback />}><StyleGuidePage /></Suspense>} />
 
       {/* Aluno */}
-      <Route path="/aluno/trilha/editar" element={<RequireRole role="aluno"><TrackPage /></RequireRole>} />
+      <Route path="/aluno/trilha/editar" element={<RequireRole role="aluno"><Suspense fallback={<PageFallback />}><TrackPage /></Suspense></RequireRole>} />
       <Route path="/aluno" element={<RequireRole role="aluno"><StudentLayout /></RequireRole>}>
         <Route index element={<HomePage />} />
         <Route path="metas" element={<GoalsPage />} />
@@ -44,6 +52,7 @@ export function App() {
         <Route path="metas" element={<WeekBuilderPage />} />
         <Route path="materiais" element={<LibraryPage />} />
         <Route path="mural" element={<MentorMuralPage />} />
+        <Route path="catalogo" element={<CatalogPage />} />
         <Route path="configuracoes" element={<SettingsPage />} />
       </Route>
 

@@ -9,6 +9,11 @@
 5. Repita os passos 2 a 4 com o arquivo `migrations/0002_vestibulares.sql`.
 6. Repita com `migrations/0003_convite_no_cadastro.sql` (convite do mentor para o aluno).
 7. Repita com `migrations/0004_arquivos_pdf.sql` (pasta segura para os PDFs dos materiais).
+8. Repita com `migrations/0005_sem_ufrj.sql` (tira a UFRJ, que entra pelo ENEM; quem tinha marcado a UFRJ passa a ter o ENEM).
+9. Repita com `migrations/0006_catalogo.sql` (catálogo de matérias e assuntos do ENEM).
+
+> **Importante:** rode cada arquivo novo **antes** de publicar a versão do site que depende dele.
+> Todos podem ser rodados mais de uma vez sem estragar nada.
 
 ## 1b. Configurar os endereços do login (uma vez só)
 
@@ -39,5 +44,5 @@ Todas as tabelas têm regras de segurança (RLS):
 - o aluno só vê e altera os próprios dados;
 - visitantes sem login não acessam nada.
 
-As regras são testadas por `test/rls_test.sql` (67 situações). Para rodar o teste
+As regras são testadas pelos arquivos `test/*_test.sql`. Para rodar todos os testes
 num PostgreSQL local: `./test/rodar_teste.sh`.

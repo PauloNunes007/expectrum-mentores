@@ -3,11 +3,16 @@
  * Fechada: o mentor define o tema. Flexível: só matéria e quantidade.
  */
 import { useEffect, useState, type FormEvent } from 'react'
-import { Autocomplete, Button, ChoiceCard, Dialog, Field, NumberStepper, Select, TextInput } from '../../components/ui'
+import { Autocomplete, Button, ChoiceCard, Dialog, Field, NumberStepper, Select } from '../../components/ui'
 import { DAY_LONG, formatMinutes } from '../../data/goals'
+import { getCatalog } from '../../data/api'
+import { activeSubjects, activeTopics, findSubject, findTopic } from '../../data/catalog'
+import { useAsync } from '../../hooks/useAsync'
 import type { GoalUnit, WeeklyGoal } from '../../data/types'
 
-const SUBJECTS = ['Matemática', 'Física', 'Química', 'Biologia', 'Português', 'Literatura', 'Redação', 'História', 'Geografia', 'Filosofia', 'Sociologia', 'Inglês', 'Espanhol', 'Revisão', 'Simulado']
+/** Usadas só se o catálogo não carregar (ex.: sem internet). Revisão e Simulado não são matérias, mas são metas comuns. */
+const FALLBACK_SUBJECTS = ['Matemática', 'Física', 'Química', 'Biologia', 'Português', 'Literatura', 'Redação', 'História', 'Geografia', 'Filosofia', 'Sociologia', 'Inglês', 'Espanhol']
+const EXTRA_SUBJECTS = ['Revisão', 'Simulado']
 
 const UNIT_OPTIONS: Array<{ value: GoalUnit; label: string }> = [
   { value: 'questoes', label: 'Questões' },
@@ -43,6 +48,12 @@ export function GoalFormDialog({ open, initial, defaultDay, onClose, onSave }: P
   const [day, setDay] = useState<string>('0')
   const [minutes, setMinutes] = useState(60)
   const [errors, setErrors] = useState<{ subject?: string; topic?: string }>({})
+  const catalogState = useAsync(getCatalog)
+  const catalog = catalogState.status === 'success' ? catalogState.data : []
+  const subjectNames = catalog.length ? [...activeSubjects(catalog).map((s) => s.name), ...EXTRA_SUBJECTS] : [...FALLBACK_SUBJECTS, ...EXTRA_SUBJECTS]
+  const matchedSubject = findSubject(catalog, subject)
+  const topicNames = matchedSubject ? activeTopics(matchedSubject).map((t) => t.name) : []
+  const matchedTopic = findTopic(matchedSubject, topic)
 
   // Preenche ao abrir.
   useEffect(() => {
@@ -62,13 +73,16 @@ export function GoalFormDialog({ open, initial, defaultDay, onClose, onSave }: P
     e.preventDefault()
     const next: typeof errors = {}
     if (subject.trim().length < 2) next.subject = 'Informe a matéria. Ex.: Matemática.'
-    if (kind === 'fechada' && topic.trim().length < 2) next.topic = 'Na meta fechada, diga o tema. Ex.: Funções.'
+    if (kind === 'fechada' && topic.trim().length < 2) next.topic = 'Na meta fechada, diga o assunto. Ex.: Funções.'
     setErrors(next)
     if (next.subject || next.topic) return
     onSave({
-      subject: subject.trim(),
+      // Usa a grafia do catálogo quando o nome digitado corresponde a um item dele.
+      subject: matchedSubject?.name ?? subject.trim(),
+      subjectId: matchedSubject?.id ?? null,
+      topicId: kind === 'fechada' ? (matchedTopic?.id ?? null) : null,
       kind,
-      topic: kind === 'fechada' ? topic.trim() : undefined,
+      topic: kind === 'fechada' ? (matchedTopic?.name ?? topic.trim()) : undefined,
       quantity,
       unit,
       day: day === 'livre' ? null : Number(day),
@@ -80,18 +94,28 @@ export function GoalFormDialog({ open, initial, defaultDay, onClose, onSave }: P
     <Dialog open={open} onClose={onClose} title={initial ? 'Editar meta' : 'Nova meta'} description="O aluno vê a meta assim que você publicar a semana.">
       <form className="goal-form" onSubmit={submit} noValidate>
         <Field label="Matéria" error={errors.subject}>
-          <Autocomplete value={subject} onChange={setSubject} suggestions={SUBJECTS} placeholder="Ex.: Matemática" maxLength={40} />
+          <Autocomplete value={subject} onChange={setSubject} suggestions={subjectNames} placeholder="Ex.: Matemática" maxLength={40} />
         </Field>
 
         <fieldset className="goal-form__kind">
           <legend className="field__label">Tipo de meta</legend>
-          <ChoiceCard type="radio" name="tipo-meta" title="Fechada" description="Você define o tema" checked={kind === 'fechada'} onChange={() => setKind('fechada')} />
-          <ChoiceCard type="radio" name="tipo-meta" title="Flexível" description="O aluno escolhe o tema" checked={kind === 'flexivel'} onChange={() => setKind('flexivel')} />
+          <ChoiceCard type="radio" name="tipo-meta" title="Fechada" description="Você define o assunto" checked={kind === 'fechada'} onChange={() => setKind('fechada')} />
+          <ChoiceCard type="radio" name="tipo-meta" title="Flexível" description="O aluno escolhe o assunto" checked={kind === 'flexivel'} onChange={() => setKind('flexivel')} />
         </fieldset>
 
         {kind === 'fechada' && (
-          <Field label="Tema" error={errors.topic}>
-            <TextInput value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Ex.: Funções do 1º grau" maxLength={60} />
+          <Field
+            label="Assunto"
+            error={errors.topic}
+            hint={
+              matchedSubject && topic.trim() && !matchedTopic
+                ? 'Fora do catálogo: a meta vale, mas não entra na análise por assunto.'
+                : matchedSubject
+                  ? 'Escolha um assunto do catálogo para ele entrar na análise de desempenho.'
+                  : undefined
+            }
+          >
+            <Autocomplete value={topic} onChange={setTopic} suggestions={topicNames} placeholder="Ex.: Funções (afim e quadrática)" maxLength={60} />
           </Field>
         )}
 

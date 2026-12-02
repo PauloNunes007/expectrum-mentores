@@ -1,6 +1,6 @@
 # Plano de evolução: acompanhamento pedagógico
 
-**Situação: aguardando aprovação do Paulo. Nada foi implementado.**
+**Situação: aprovado pelo Paulo em dezembro de 2026, com todas as recomendações do Claude (ver item 9). Fase 0 concluída.**
 
 Este documento responde ao pedido feito junto com a especificação (`docs/ESPECIFICACAO_PRODUTO.md`). Ele tem nove partes:
 

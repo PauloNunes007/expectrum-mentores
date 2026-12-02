@@ -44,7 +44,7 @@ O arquivo **DESIGN.md** é a fonte da verdade visual. Siga ele em tudo, inclusiv
 ## Funcionalidades da versão 1
 
 ### 1. Trilha do aluno (onboarding)
-- O aluno escolhe os vestibulares que vai prestar (ENEM, Fuvest, Unicamp, UFRJ, UERJ e outros) e marca **um** como foco principal.
+- O aluno escolhe os vestibulares que vai prestar (ENEM, Fuvest, Unicamp, Unesp, UERJ e outros; a UFRJ não tem vestibular próprio, entra pelo ENEM) e marca **um** como foco principal.
 - Informa curso desejado e horas disponíveis por dia.
 - A tela inicial do aluno mostra a **contagem regressiva** até a próxima prova da trilha e a **fase atual** da preparação (base, aprofundamento, reta final, 2ª fase), definida pelo mentor.
 
@@ -79,7 +79,7 @@ O arquivo **DESIGN.md** é a fonte da verdade visual. Siga ele em tudo, inclusiv
 ### 7. Painel do mentor com radar de abandono
 - Todos os alunos numa tela, cada um com status **em dia**, **atenção** ou **sumido**.
 - Regras iniciais, configuráveis em um lugar só.
-  - **Atenção** quando o cumprimento da semana está abaixo de 50% ou sem registro há 3 dias.
+  - **Atenção** quando o cumprimento **das metas que já venceram** na semana está abaixo de 50% ou sem registro há 3 dias. (Metas que ainda não venceram não contam, para não marcar todo mundo como atenção na segunda-feira.)
   - **Sumido** quando está sem registro há 7 dias.
 - Os alunos em atenção ou sumidos aparecem primeiro.
 - Ao abrir um aluno, o mentor vê metas, histórico de cumprimento, último check-in e materiais.
@@ -134,12 +134,14 @@ Tabelas sugeridas, ajuste se necessário e explique o motivo.
 - `src/components/ui` e `src/components/nav`: componentes base (botões, campos, lista de opções própria, janelas, anel de progresso, navegação). Todos aparecem em `/style-guide`.
 - `src/theme/brand.ts`: gera a paleta da marca do mentor a partir de um tom, ajustando o contraste automaticamente. `BrandProvider` lê a marca do banco.
 - `src/auth`: login, cadastro, convite, senha e proteção das rotas por papel.
-- `src/data/api.ts`: **único arquivo que fala com o banco.** As telas só chamam funções daqui.
-- `src/data/goals.ts`, `radar.ts`, `exams.ts`, `phases.ts`: cálculos sem acesso a dados (semanas, status de metas, radar, datas).
+- `src/data/api/`: **única pasta que fala com o banco** (um arquivo por área: `aluno.ts`, `mentor.ts`, `catalogo.ts`...; `index.ts` reexporta tudo). As telas só importam de `data/api`.
+- `src/data/goals.ts`, `radar.ts`, `exams.ts`, `phases.ts`, `catalog.ts`: cálculos sem acesso a dados. Testes automáticos ao lado (`*.test.ts`, rodar com `npm test`).
 - `src/features/aluno` e `src/features/mentor`: as telas.
 - `supabase/migrations`: roteiros do banco, rodados à mão no SQL Editor, em ordem. `supabase/COMO_RODAR.md` tem o passo a passo.
-- `supabase/test`: testes das regras de segurança num PostgreSQL local (`./supabase/test/rodar_teste.sh`). Hoje são 76 situações, todas passando. **Rode depois de qualquer mudança no banco.**
-- `capturas/`: capturas de tela de cada etapa.
+- `supabase/test`: testes das regras de segurança num PostgreSQL local (`./supabase/test/rodar_teste.sh`). Hoje são 101 situações, todas passando. **Rode depois de qualquer mudança no banco.**
+- `capturas/`: capturas de tela de cada etapa (uma pasta por fase).
+- `tests/visual/`: conferência visual com Playwright **sem** depender do Supabase real: `mock-supabase.mjs` imita o banco no navegador de teste com dados de teste. Útil para ver telas novas antes de o Paulo rodar a migração. Ex.: `npm run dev` e depois `node tests/visual/catalogo.mjs capturas/fase-0`.
+- `docs/ESPECIFICACAO_PRODUTO.md`: visão oficial do produto (do Paulo). `docs/PLANO_EVOLUCAO.md`: auditoria e plano por fases aprovado.
 
 ## O que já está pronto
 
@@ -153,32 +155,40 @@ Tabelas sugeridas, ajuste se necessário e explique o motivo.
 
 - Identidade "azul institucional com luz" (DESIGN.md revisado), barra lateral em azul-oceano, um único bloco azul forte por tela.
 - Metas com dia e tempo **são** o cronograma semanal (não há tela separada de cronograma).
-- Consistência (dias seguidos) entrou na versão 1; conquistas e cronômetro ficaram para a versão 2.
-- Tempo de estudo é informado ao concluir a meta (sem cronômetro).
+- Consistência (dias seguidos) entrou na versão 1. A especificação nova traz **sessões de estudo** (Fase 3) e **gamificação discreta** (Fase 5).
+- Tempo de estudo é informado ao concluir a meta; as sessões de estudo da Fase 3 complementam isso, sempre iniciadas pelo aluno, sem monitoramento.
 - O mentor personaliza nome e cor da marca, com limites (DESIGN.md, "Marca do mentor"); crédito "feito com Expectrum".
 - Caixas de texto grandes, que crescem com o texto e mostram contador.
+- **Dezembro de 2026, especificação nova aprovada.** O Paulo aprovou o plano de `docs/PLANO_EVOLUCAO.md` e mandou seguir **todas as recomendações do Claude**:
+  - catálogo-base do ENEM (feito, migração 0006);
+  - "lista só com gabarito" na etapa 1.2;
+  - importação de PDF sem IA, com conferência pelo mentor;
+  - sessões de estudo na Fase 3; gamificação como Fase 5;
+  - vídeos por link (YouTube/Drive), não por upload;
+  - radar pelas metas que já venceram;
+  - o aluno vê resultado e gabarito logo após enviar (o mentor muda por lista);
+  - `api.ts` virou pasta;
+  - "Desempenho" e "Meu progresso" do aluno numa tela só com abas;
+  - sugestões recomendadas "agora": lista diagnóstica (1.4) e visão da turma por questão (1.8).
+- A UFRJ saiu da lista de vestibulares (entra pelo ENEM). Migração 0005.
 
 ## Pendências
 
-1. **Rodar `supabase/migrations/0004_arquivos_pdf.sql`** no SQL Editor (sem ele, o envio de PDF dá erro; links funcionam). Confira se já foi rodado antes de mexer em PDFs.
+1. **Migrações a rodar no SQL Editor:** `0005_sem_ufrj.sql` e `0006_catalogo.sql` (a 0004 já parece rodada: a pasta "materiais" existe). **O código desta branch já lê `subject_id`/`topic_id` das metas: rode a 0006 antes de publicar na `main`.** Dá para conferir se uma tabela existe consultando a API REST com a chave pública: tabela inexistente responde `PGRST205`; existente sem login responde `permission denied`.
 2. **Datas das provas:** a tabela `exam_stages` está vazia. O Paulo cadastra pelo painel a partir dos editais. Nunca inventar datas.
 3. **Confirmação de e-mail está DESLIGADA** no Supabase (foi desligada para testes). Religar antes de convidar alunos reais (Authentication → Sign In / Providers → Email → Confirm email). O e-mail gratuito do Supabase envia poucas mensagens por hora; para volume, configurar SMTP gratuito.
-4. **Critério do radar sem confirmação:** o código calcula "atenção" pelo cumprimento **das metas que já venceram** (para não marcar todos como atenção no início da semana). O texto da seção 7 ainda diz "cumprimento da semana". Perguntar ao Paulo e alinhar texto e código.
-5. **Contas de teste** no Supabase: "Teste Mentor (Claude)" (`teste.mentor.claude@example.com`) e "Teste Aluno (Claude)" (`teste.aluno.claude@example.com`). As senhas estão com o Paulo (não ficam no GitHub). A conta "Paulo" (aluno) também pertence ao mentor de teste. Podem ser apagadas em Authentication → Users quando o Paulo criar a conta real de mentor.
+4. **Contas de teste** no Supabase: "Teste Mentor (Claude)" (`teste.mentor.claude@example.com`) e "Teste Aluno (Claude)" (`teste.aluno.claude@example.com`). As senhas estão com o Paulo (não ficam no GitHub). A conta "Paulo" (aluno) também pertence ao mentor de teste. Podem ser apagadas em Authentication → Users quando o Paulo criar a conta real de mentor.
 
-## Próxima fase: aprofundar o acompanhamento (aguardando sugestões do Paulo)
+## Evolução em andamento: acompanhamento pedagógico
 
-O Paulo achou o lado do mentor básico demais ("dá para fazer no WhatsApp"). Ele quer um diferencial: **o mentor analisar de verdade o estudo do aluno, com gráficos, e aproximar mentor e aluno.** Ele vai mandar as próprias sugestões; junte com as ideias abaixo, **mostre um plano em etapas pequenas e espere aprovação** antes de construir.
+Plano completo em `docs/PLANO_EVOLUCAO.md` (fases 0 a 5, etapas pequenas). Especificação em `docs/ESPECIFICACAO_PRODUTO.md`.
 
-Problema já identificado: o aluno registra questões e acertos (tabela `goal_logs`), mas **a ficha do aluno não mostra esses números ao mentor**.
-
-Ideias já apresentadas ao Paulo:
-- **Entender o aluno:** taxa de acerto por matéria ao longo das semanas (gráfico); temas com menor acerto (pontos fracos); evolução de horas e de cumprimento semana a semana; histórico completo de cada registro; planejado × feito e matérias mais adiadas; comparação com a média da turma.
-- **Aproximar mentor e aluno:** comentário do mentor em cada meta/registro; resposta do mentor ao check-in; fila de dúvidas do aluno para o mentor responder; feedback/resumo semanal do mentor com os gráficos de progresso para o aluno.
-- Gráficos com **Recharts** (já previsto na stack), sempre com as cores dos tokens. Novas tabelas precisam de RLS e de testes em `supabase/test`.
+- **Fase 0 (preparação): concluída.** `api.ts` virou pasta; Recharts e Vitest instalados; telas carregadas por demanda; UFRJ removida; catálogo de matérias e assuntos (tela `/mentor/catalogo`, ligada em Ajustes) e metas ligadas ao catálogo.
+- **Próxima: Fase 1 (núcleo pedagógico).** Começa pela 1.1: banco das listas (questões, gabaritos em tabela que o aluno não lê, listas, atribuições, tentativas e respostas), com a correção feita no banco (`submit_attempt`).
 
 ## Como trabalhar nas próximas etapas
 
 - Ao terminar cada etapa: `npm run build`, rodar no navegador (Playwright já instalado no ambiente), conferir computador e celular nos dois temas, salvar capturas em `capturas/`, commit e push.
 - Para testar com dados reais, use as contas de teste (peça as senhas ao Paulo) ou crie contas novas com nomes claramente de teste, pedindo permissão antes.
+- Antes de o Paulo rodar uma migração, confira as telas com `tests/visual` (Supabase simulado). Baixar e rodar programas de fora (ex.: o binário do PostgREST) é bloqueado neste ambiente.
 - Mudanças no banco: novo arquivo numerado em `supabase/migrations`, teste em `supabase/test`, e instruções para o Paulo rodar no SQL Editor (ele não programa; explique onde clicar).

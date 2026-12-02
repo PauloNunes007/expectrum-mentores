@@ -1,3 +1,5 @@
+import { Suspense } from 'react'
+import { PageFallback } from '../../components/ui/PageFallback'
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { BottomNav, Brand, Sidebar, TopBar } from '../../components/nav'
@@ -18,6 +20,9 @@ export const RADAR_EVENT = 'radar-atualizado'
  * Estrutura das telas do mentor (pensadas primeiro para o computador).
  * Mesma base do aluno: barra lateral no computador, barras superior e inferior no celular.
  */
+/** Títulos da barra do celular para telas que não estão no menu. */
+const PAGE_TITLES: Record<string, string> = { '/mentor/catalogo': 'Matérias e assuntos' }
+
 export function MentorLayout() {
   const { pathname } = useLocation()
   const [attention, setAttention] = useState(0)
@@ -40,7 +45,7 @@ export function MentorLayout() {
   const items = mentorNav(attention)
   const title = pathname.startsWith('/mentor/alunos/')
     ? 'Aluno'
-    : (items.find((i) => i.to === pathname)?.label ?? 'Painel')
+    : (items.find((i) => i.to === pathname)?.label ?? PAGE_TITLES[pathname] ?? 'Painel')
 
   return (
     <div className="student-shell">
@@ -51,7 +56,9 @@ export function MentorLayout() {
       <div className="student-shell__main">
         <TopBar title={title} leading={<Brand compact />} className="student-shell__topbar" />
         <main id="conteudo" className="student-page">
-          <Outlet />
+          <Suspense fallback={<PageFallback />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
       <BottomNav items={items} className="student-shell__bottom" />

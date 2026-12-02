@@ -52,6 +52,9 @@ export interface WeeklyGoal {
   /** Segunda-feira da semana, AAAA-MM-DD. */
   weekStart: string
   subject: string
+  /** Matéria e assunto do catálogo (opcionais: metas antigas só têm o texto). */
+  subjectId?: string | null
+  topicId?: string | null
   kind: 'fechada' | 'flexivel'
   topic?: string
   quantity: number
@@ -203,4 +206,32 @@ export interface LibraryMaterial extends Material {
   createdOn: string
   /** studentId -> envio */
   assignments: Record<string, { sentOn: string; status: MaterialStatus }>
+}
+
+/* ---------- Catálogo de matérias e assuntos ---------- */
+
+export type SubjectArea = 'linguagens' | 'matematica' | 'natureza' | 'humanas' | 'redacao' | 'outra'
+
+/** Assunto de uma matéria. Tabela `topics`. */
+export interface CatalogTopic {
+  id: string
+  subjectId: string
+  name: string
+  /** true = criado pelo mentor; false = catálogo-base. */
+  own: boolean
+  /** Catálogo-base escondido pelo mentor. */
+  hidden: boolean
+  /** Item próprio arquivado (não aparece para novas metas e listas). */
+  archived: boolean
+}
+
+/** Matéria. Tabela `subjects`. */
+export interface CatalogSubject {
+  id: string
+  name: string
+  area: SubjectArea
+  own: boolean
+  hidden: boolean
+  archived: boolean
+  topics: CatalogTopic[]
 }
