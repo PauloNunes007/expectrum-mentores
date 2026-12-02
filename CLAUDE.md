@@ -174,7 +174,7 @@ Tabelas sugeridas, ajuste se necessário e explique o motivo.
 
 ## Pendências
 
-1. **Migrações a rodar no SQL Editor:** `0005_sem_ufrj.sql`, `0006_catalogo.sql`, `0007_listas.sql` e `0008_imagens_questoes.sql` (a 0004 já parece rodada: a pasta "materiais" existe). **O código desta branch já lê `subject_id`/`topic_id` das metas: rode a 0006 antes de publicar na `main`.** Dá para conferir se uma tabela existe consultando a API REST com a chave pública: tabela inexistente responde `PGRST205`; existente sem login responde `permission denied`.
+1. **Migrações:** 0001 a 0008 já rodadas no Supabase (conferido em dezembro de 2026). Para conferir se uma tabela existe, consulte a API REST com a chave pública: tabela inexistente responde `PGRST205`; existente sem login responde `permission denied`. Publicar na `main` só depois de rodar a migração de que o código depende.
 2. **Datas das provas:** a tabela `exam_stages` está vazia. O Paulo cadastra pelo painel a partir dos editais. Nunca inventar datas.
 3. **Confirmação de e-mail está DESLIGADA** no Supabase (foi desligada para testes). Religar antes de convidar alunos reais (Authentication → Sign In / Providers → Email → Confirm email). O e-mail gratuito do Supabase envia poucas mensagens por hora; para volume, configurar SMTP gratuito.
 4. **Contas de teste** no Supabase: "Teste Mentor (Claude)" (`teste.mentor.claude@example.com`) e "Teste Aluno (Claude)" (`teste.aluno.claude@example.com`). As senhas estão com o Paulo (não ficam no GitHub). A conta "Paulo" (aluno) também pertence ao mentor de teste. Podem ser apagadas em Authentication → Users quando o Paulo criar a conta real de mentor.
