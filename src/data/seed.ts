@@ -241,3 +241,19 @@ export function seedWeekGoals(studentId: string, weekStart: string): WeeklyGoal[
 }
 
 export const SEED_WEEK = WEEK
+
+/* ---------- Biblioteca do mentor (EXEMPLO) ----------
+   Os materiais da Ana vêm de SEED_MATERIALS; os outros alunos recebem os
+   mesmos materiais com status variados, para o mentor acompanhar. */
+const OTHER_STATUSES: MaterialStatus[] = ['concluido', 'aberto', 'nao-aberto']
+export function seedLibrary() {
+  return SEED_MATERIALS.map((m, i) => {
+    const assignments: Record<string, { sentOn: string; status: MaterialStatus }> = {}
+    SEED_STUDENT_PROFILES.forEach((p, j) => {
+      if (p.id === 'ana') assignments.ana = { sentOn: m.sentOn, status: m.status }
+      else if (p.lastLogDaysAgo === null || p.lastLogDaysAgo > 6) assignments[p.id] = { sentOn: m.sentOn, status: 'nao-aberto' }
+      else assignments[p.id] = { sentOn: m.sentOn, status: OTHER_STATUSES[(i + j) % 3] }
+    })
+    return { ...m.material, createdOn: m.sentOn, assignments }
+  })
+}

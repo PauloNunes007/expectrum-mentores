@@ -133,11 +133,18 @@ function MaterialCard({
         {material.note && <p className="material__note">“{material.note}”</p>}
       </div>
       <div className="material__actions">
-        <a className="btn btn--secondary btn--md" href={material.url} target="_blank" rel="noreferrer" onClick={onOpen}>
-          <ExternalLink aria-hidden="true" />
-          <span>Abrir</span>
-          <span className="sr-only"> {material.title} (abre em nova aba)</span>
-        </a>
+        {material.url ? (
+          <a className="btn btn--secondary btn--md" href={material.url} target="_blank" rel="noreferrer" onClick={onOpen}>
+            <ExternalLink aria-hidden="true" />
+            <span>Abrir</span>
+            <span className="sr-only"> {material.title} (abre em nova aba)</span>
+          </a>
+        ) : (
+          // PDF enviado no modo de exemplo: o arquivo não é guardado de verdade
+          <Button variant="secondary" disabled title="O arquivo fica disponível quando o banco estiver ligado">
+            Arquivo indisponível
+          </Button>
+        )}
         {status === 'concluido' ? (
           <Button variant="ghost" iconLeft={<RotateCcw />} onClick={onUndo}>
             Desfazer

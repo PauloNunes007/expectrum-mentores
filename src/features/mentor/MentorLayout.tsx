@@ -7,6 +7,7 @@ import { mentorNav } from './nav'
 import '../aluno/student.css'
 import '../aluno/home.css'
 import '../aluno/goals.css'
+import '../aluno/materials.css'
 import './mentor.css'
 
 /** Evento disparado quando as regras do radar mudam (o selo da navegação recalcula). */

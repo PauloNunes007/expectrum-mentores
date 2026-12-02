@@ -10,7 +10,6 @@ import {
   SEED_ANNOUNCEMENTS,
   SEED_EXAMS,
   SEED_LOGS,
-  SEED_MATERIALS,
   SEED_MENTOR_NAME,
   SEED_ORIENTATION,
   SEED_PHASE,
@@ -18,6 +17,7 @@ import {
   SEED_STUDENT_PROFILES,
   SEED_STUDENT_WEEKS,
   SEED_WEEK,
+  seedLibrary,
   seedWeekGoals,
 } from './seed'
 import { todayISO, weekdayIndex } from './goals'
@@ -26,6 +26,7 @@ import type {
   Checkin,
   Exam,
   GoalLog,
+  LibraryMaterial,
   MaterialAssignment,
   MaterialStatus,
   MentorStudent,
@@ -199,10 +200,34 @@ function writeJSON(key: string, value: unknown) {
   }
 }
 
+/* Biblioteca: materiais de exemplo + materiais novos + envios novos */
+const LIBRARY_KEY = 'exemplo:biblioteca'
+const SENDS_KEY = 'exemplo:envios'
+type StoredSends = Record<string, Record<string, { sentOn: string; status: MaterialStatus }>>
+
+function readLibrary(): LibraryMaterial[] {
+  const created = readJSON<LibraryMaterial[]>(LIBRARY_KEY, [])
+  const sends = readJSON<StoredSends>(SENDS_KEY, {})
+  const studentStatus = readJSON<Record<string, { status: MaterialStatus; statusOn?: string }>>(MATERIALS_KEY, {})
+  return [...created, ...seedLibrary()].map((m) => {
+    const assignments = { ...m.assignments, ...(sends[m.id] ?? {}) }
+    // O status da Ana vem do que ela marcou no lado do aluno.
+    if (assignments[CURRENT_STUDENT_ID] && studentStatus[m.id])
+      assignments[CURRENT_STUDENT_ID] = { ...assignments[CURRENT_STUDENT_ID], status: studentStatus[m.id].status }
+    return { ...m, assignments }
+  })
+}
+
+/** Materiais enviados ao aluno conectado. */
 export async function listMaterials(): Promise<MaterialAssignment[]> {
   await wait()
-  const stored = readJSON<Record<string, { status: MaterialStatus; statusOn?: string }>>(MATERIALS_KEY, {})
-  return SEED_MATERIALS.map((m) => ({ ...m, ...(stored[m.material.id] ?? {}) }))
+  return readLibrary()
+    .filter((m) => m.assignments[CURRENT_STUDENT_ID])
+    .map(({ createdOn: _c, assignments, ...material }) => ({
+      material,
+      sentOn: assignments[CURRENT_STUDENT_ID].sentOn,
+      status: assignments[CURRENT_STUDENT_ID].status,
+    }))
 }
 
 export async function setMaterialStatus(materialId: string, status: MaterialStatus): Promise<void> {
@@ -210,6 +235,43 @@ export async function setMaterialStatus(materialId: string, status: MaterialStat
   const stored = readJSON<Record<string, { status: MaterialStatus; statusOn?: string }>>(MATERIALS_KEY, {})
   stored[materialId] = { status, statusOn: todayISO() }
   writeJSON(MATERIALS_KEY, stored)
+}
+
+/* ---------- Biblioteca do mentor ---------- */
+
+/** Limite de PDF para caber no armazenamento gratuito (o mentor é incentivado a usar links). */
+export const PDF_LIMIT_MB = 10
+
+export async function listLibrary(): Promise<LibraryMaterial[]> {
+  await wait()
+  return readLibrary()
+}
+
+/** Cria um material e já envia para os alunos escolhidos. */
+export async function createMaterial(
+  input: Omit<LibraryMaterial, 'id' | 'createdOn' | 'assignments'>,
+  studentIds: string[],
+): Promise<LibraryMaterial> {
+  await wait()
+  const today = todayISO()
+  const material: LibraryMaterial = {
+    ...input,
+    id: `material-${Date.now()}`,
+    createdOn: today,
+    assignments: Object.fromEntries(studentIds.map((id) => [id, { sentOn: today, status: 'nao-aberto' as const }])),
+  }
+  writeJSON(LIBRARY_KEY, [material, ...readJSON<LibraryMaterial[]>(LIBRARY_KEY, [])])
+  return material
+}
+
+/** Envia um material existente para mais alunos. */
+export async function sendMaterial(materialId: string, studentIds: string[]): Promise<void> {
+  await wait()
+  const sends = readJSON<StoredSends>(SENDS_KEY, {})
+  const today = todayISO()
+  sends[materialId] = { ...(sends[materialId] ?? {}) }
+  studentIds.forEach((id) => (sends[materialId][id] = { sentOn: today, status: 'nao-aberto' }))
+  writeJSON(SENDS_KEY, sends)
 }
 
 /* ---------- Mural ---------- */
@@ -232,6 +294,38 @@ export async function listAnnouncements(): Promise<Announcement[]> {
   return [...extra, ...SEED_ANNOUNCEMENTS]
     .map((a) => ({ ...a, read: a.read || read.has(a.id) }))
     .sort((a, b) => b.publishedOn.localeCompare(a.publishedOn))
+}
+
+/** Todos os avisos do mentor (para o histórico do mural). */
+export async function listMentorNotices(): Promise<StoredAnnouncement[]> {
+  await wait()
+  const seed: StoredAnnouncement[] = SEED_ANNOUNCEMENTS.map((a) => ({ ...a, studentId: a.audience === 'voce' ? CURRENT_STUDENT_ID : null }))
+  return [...readExtraNotices(), ...seed].sort((a, b) => b.publishedOn.localeCompare(a.publishedOn))
+}
+
+/** Publica um aviso para todos (studentId null) ou para um aluno. */
+export async function publishNotice(studentId: string | null, title: string, body: string): Promise<StoredAnnouncement> {
+  await wait()
+  const notice: StoredAnnouncement = {
+    id: `aviso-${Date.now()}`,
+    kind: 'aviso',
+    audience: studentId ? 'voce' : 'todos',
+    studentId,
+    title,
+    body,
+    publishedOn: todayISO(),
+    read: false,
+  }
+  writeJSON(EXTRA_NOTICES_KEY, [notice, ...readExtraNotices()])
+  window.dispatchEvent(new Event(MURAL_EVENT))
+  return notice
+}
+
+/** Remove um aviso publicado neste navegador. */
+export async function deleteNotice(id: string): Promise<void> {
+  await wait(200)
+  writeJSON(EXTRA_NOTICES_KEY, readExtraNotices().filter((a) => a.id !== id))
+  window.dispatchEvent(new Event(MURAL_EVENT))
 }
 
 export async function markAnnouncementsRead(ids: string[]): Promise<void> {
@@ -307,6 +401,15 @@ export async function saveMentorWeek(studentId: string, weekStart: string, goals
 
 /* ---------- Alunos do mentor ---------- */
 
+function materialCounts(studentId: string): Record<MaterialStatus, number> {
+  const counts: Record<MaterialStatus, number> = { 'nao-aberto': 0, aberto: 0, concluido: 0 }
+  for (const m of readLibrary()) {
+    const a = m.assignments[studentId]
+    if (a) counts[a.status]++
+  }
+  return counts
+}
+
 /** Monta o resumo do aluno a partir das metas e registros da semana atual. */
 function summarize(studentId: string): MentorStudent | null {
   const p = SEED_STUDENT_PROFILES.find((x) => x.id === studentId)
@@ -333,7 +436,7 @@ function summarize(studentId: string): MentorStudent | null {
     minutesPlanned: goals.reduce((s, g) => s + g.estimatedMinutes, 0),
     lastLogOn: lastThisWeek ?? seedLast,
     checkin: p.checkin ? { ...p.checkin, weekStart: SEED_WEEK, sentAt: todayISO() } : null,
-    materials: p.materials,
+    materials: materialCounts(studentId),
     history: p.history.map((percent, i) => ({ weekStart: addDaysISO(SEED_WEEK, -7 * (p.history.length - i)), percent })),
   }
 }

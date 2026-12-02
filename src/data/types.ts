@@ -197,3 +197,10 @@ export interface StoredAnnouncement extends Announcement {
   /** null = todos os alunos do mentor */
   studentId: string | null
 }
+
+/** Material da biblioteca do mentor, com os envios por aluno. */
+export interface LibraryMaterial extends Material {
+  createdOn: string
+  /** studentId -> envio */
+  assignments: Record<string, { sentOn: string; status: MaterialStatus }>
+}

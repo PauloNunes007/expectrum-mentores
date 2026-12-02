@@ -13,8 +13,9 @@ import { MentorLayout } from './features/mentor/MentorLayout'
 import { DashboardPage } from './features/mentor/DashboardPage'
 import { StudentPage } from './features/mentor/StudentPage'
 import { SettingsPage } from './features/mentor/SettingsPage'
-import { PlannedPage } from './features/mentor/PlannedPage'
 import { WeekBuilderPage } from './features/mentor/WeekBuilderPage'
+import { LibraryPage } from './features/mentor/LibraryPage'
+import { MentorMuralPage } from './features/mentor/MentorMuralPage'
 import { EntryPage } from './pages/EntryPage'
 
 /** Rotas do site. */
@@ -40,8 +41,8 @@ export function App() {
         <Route index element={<DashboardPage />} />
         <Route path="alunos/:id" element={<StudentPage />} />
         <Route path="metas" element={<WeekBuilderPage />} />
-        <Route path="materiais" element={<PlannedPage title="Materiais" description="Aqui você vai subir PDFs ou colar links e enviar para um ou vários alunos." />} />
-        <Route path="mural" element={<PlannedPage title="Mural" description="Aqui você vai publicar avisos para todos os alunos ou para um aluno só." />} />
+        <Route path="materiais" element={<LibraryPage />} />
+        <Route path="mural" element={<MentorMuralPage />} />
         <Route path="configuracoes" element={<SettingsPage />} />
       </Route>
 
