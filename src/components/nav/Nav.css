@@ -240,3 +240,17 @@
   outline: var(--focus-width) solid var(--color-focus);
   outline-offset: 1px;
 }
+.sidebar-account { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.sidebar-account__out {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-sidebar-text);
+}
+.sidebar-account__out:hover { background: var(--color-sidebar-hover); color: var(--color-sidebar-text-strong); }
+.sidebar-account__out svg { width: var(--icon-md); height: var(--icon-md); }

@@ -16,7 +16,8 @@ import { SettingsPage } from './features/mentor/SettingsPage'
 import { WeekBuilderPage } from './features/mentor/WeekBuilderPage'
 import { LibraryPage } from './features/mentor/LibraryPage'
 import { MentorMuralPage } from './features/mentor/MentorMuralPage'
-import { EntryPage } from './pages/EntryPage'
+import { ForgotPasswordPage, InvitePage, LinkMentorPage, LoginPage, ResetPasswordPage, SignupPage } from './auth/AuthPages'
+import { HomeRedirect, RequireRole } from './auth/RequireRole'
 
 /** Rotas do site. */
 export function App() {
@@ -25,8 +26,8 @@ export function App() {
       <Route path="/style-guide" element={<StyleGuidePage />} />
 
       {/* Aluno */}
-      <Route path="/aluno/trilha/editar" element={<TrackPage />} />
-      <Route path="/aluno" element={<StudentLayout />}>
+      <Route path="/aluno/trilha/editar" element={<RequireRole role="aluno"><TrackPage /></RequireRole>} />
+      <Route path="/aluno" element={<RequireRole role="aluno"><StudentLayout /></RequireRole>}>
         <Route index element={<HomePage />} />
         <Route path="metas" element={<GoalsPage />} />
         <Route path="materiais" element={<MaterialsPage />} />
@@ -37,7 +38,7 @@ export function App() {
       </Route>
 
       {/* Mentor */}
-      <Route path="/mentor" element={<MentorLayout />}>
+      <Route path="/mentor" element={<RequireRole role="mentor"><MentorLayout /></RequireRole>}>
         <Route index element={<DashboardPage />} />
         <Route path="alunos/:id" element={<StudentPage />} />
         <Route path="metas" element={<WeekBuilderPage />} />
@@ -46,8 +47,14 @@ export function App() {
         <Route path="configuracoes" element={<SettingsPage />} />
       </Route>
 
-      {/* Provisória até existir login */}
-      <Route path="/" element={<EntryPage />} />
+      {/* Entrada e conta */}
+      <Route path="/" element={<HomeRedirect />} />
+      <Route path="/entrar" element={<LoginPage />} />
+      <Route path="/cadastro" element={<SignupPage />} />
+      <Route path="/convite/:code" element={<InvitePage />} />
+      <Route path="/vincular" element={<LinkMentorPage />} />
+      <Route path="/recuperar-senha" element={<ForgotPasswordPage />} />
+      <Route path="/nova-senha" element={<ResetPasswordPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

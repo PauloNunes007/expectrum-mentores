@@ -1,7 +1,7 @@
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Bell } from 'lucide-react'
-import { BottomNav, Brand, PoweredBy, Sidebar, TopBar, UserChip } from '../../components/nav'
-import { getCurrentUser } from '../../data/api'
+import { BottomNav, Brand, Sidebar, TopBar } from '../../components/nav'
+import { SidebarAccount } from '../../auth/SidebarAccount'
 import { sidebarNav, studentNav } from './nav'
 import { useUnreadCount } from './useUnreadCount'
 import './student.css'
@@ -16,14 +16,13 @@ export function StudentLayout() {
   const unread = useUnreadCount()
   const extraTitles: Record<string, string> = { '/aluno/trilha': 'Sua trilha', '/aluno/mural': 'Mural' }
   const title = studentNav.find((i) => i.to === pathname)?.label ?? extraTitles[pathname] ?? 'Início'
-  const user = getCurrentUser()
 
   return (
     <div className="student-shell">
       <a href="#conteudo" className="skip-link">
         Pular para o conteúdo
       </a>
-      <Sidebar items={sidebarNav(unread)} className="student-shell__sidebar" footer={<><UserChip name={user.name} role={user.role} /><PoweredBy /></>} />
+      <Sidebar items={sidebarNav(unread)} className="student-shell__sidebar" footer={<SidebarAccount />} />
       <div className="student-shell__main">
         <TopBar
           title={title}

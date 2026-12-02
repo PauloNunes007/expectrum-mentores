@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { BottomNav, Brand, PoweredBy, Sidebar, TopBar, UserChip } from '../../components/nav'
-import { getCurrentMentor, getRadarRules, listMentorStudents } from '../../data/api'
+import { BottomNav, Brand, Sidebar, TopBar } from '../../components/nav'
+import { SidebarAccount } from '../../auth/SidebarAccount'
+import { getRadarRules, listMentorStudents } from '../../data/api'
 import { radarStatus } from '../../data/radar'
 import { mentorNav } from './nav'
 import '../aluno/student.css'
@@ -19,7 +20,6 @@ export const RADAR_EVENT = 'radar-atualizado'
  */
 export function MentorLayout() {
   const { pathname } = useLocation()
-  const mentor = getCurrentMentor()
   const [attention, setAttention] = useState(0)
 
   // Quantos alunos precisam de atenção (atenção + sumidos): selo no item Painel.
@@ -47,7 +47,7 @@ export function MentorLayout() {
       <a href="#conteudo" className="skip-link">
         Pular para o conteúdo
       </a>
-      <Sidebar items={items} className="student-shell__sidebar" footer={<><UserChip name={mentor.name} role={mentor.role} /><PoweredBy /></>} />
+      <Sidebar items={items} className="student-shell__sidebar" footer={<SidebarAccount />} />
       <div className="student-shell__main">
         <TopBar title={title} leading={<Brand compact />} className="student-shell__topbar" />
         <main id="conteudo" className="student-page">

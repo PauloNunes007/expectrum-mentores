@@ -5,15 +5,18 @@ import './styles/tokens.css'
 import './styles/base.css'
 import { ThemeProvider } from './theme/ThemeProvider'
 import { BrandProvider } from './theme/BrandProvider'
+import { AuthProvider } from './auth/AuthProvider'
 import { App } from './App'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider>
       <BrandProvider>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
+        <AuthProvider>
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
+        </AuthProvider>
       </BrandProvider>
     </ThemeProvider>
   </StrictMode>,

@@ -7,6 +7,22 @@
 3. Abra o arquivo `migrations/0001_estrutura.sql` aqui do GitHub, clique em **Copy raw file** (ícone de copiar) e cole no editor.
 4. Clique em **Run**. Deve aparecer **Success. No rows returned**.
 5. Repita os passos 2 a 4 com o arquivo `migrations/0002_vestibulares.sql`.
+6. Repita com `migrations/0003_convite_no_cadastro.sql` (convite do mentor para o aluno).
+
+## 1b. Configurar os endereços do login (uma vez só)
+
+Em **Authentication → URL Configuration**:
+- **Site URL:** o endereço do site no Netlify (ex.: `https://nome-do-site.netlify.app`).
+- **Redirect URLs:** adicione `https://nome-do-site.netlify.app/**` e `http://localhost:5173/**`.
+
+Sem isso, os links de confirmação de e-mail e de nova senha não voltam para o site.
+
+## 1c. Confirmação de e-mail
+
+O e-mail gratuito do Supabase envia poucas mensagens por hora. Enquanto testamos, dá para
+desligar a confirmação em **Authentication → Sign In / Providers → Email → Confirm email**.
+Antes de abrir para alunos de verdade, ligue de novo (e, se precisar de mais envios, configure
+um serviço de e-mail gratuito em **Authentication → Emails → SMTP Settings**).
 
 Se aparecer algum erro em vermelho, copie a mensagem e mande para o Claude.
 

@@ -8,14 +8,16 @@
  */
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ChevronRight, Search, Settings2, Users } from 'lucide-react'
-import { Badge, EmptyState, ErrorState, ProgressBar, Skeleton, StatusBadge, Tabs, TextInput } from '../../components/ui'
-import { getCurrentMentor, getRadarRules, listMentorStudents } from '../../data/api'
+import { ChevronRight, Search, Settings2, UserPlus, Users } from 'lucide-react'
+import { Badge, Button, EmptyState, ErrorState, ProgressBar, Skeleton, StatusBadge, Tabs, TextInput } from '../../components/ui'
+import { getRadarRules, listMentorStudents } from '../../data/api'
+import { useAuth } from '../../auth/AuthProvider'
 import { compareByRadar, daysSinceLog, duePercent, lastLogLabel, radarStatus, type RadarResult } from '../../data/radar'
 import { greeting } from '../../data/goals'
 import type { MentorStudent, RadarRules, StudentStatus } from '../../data/types'
 import { useAsync } from '../../hooks/useAsync'
 import { ExampleNotice } from '../aluno/ExampleNotice'
+import { InviteDialog } from './InviteDialog'
 
 const todayLong = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
 
@@ -30,8 +32,10 @@ export function DashboardPage() {
 }
 
 function Dashboard({ students, rules }: { students: MentorStudent[]; rules: RadarRules }) {
-  const mentor = getCurrentMentor()
+  const { profile } = useAuth()
+  const firstName = (profile?.full_name ?? '').split(' ')[0]
   const [query, setQuery] = useState('')
+  const [inviting, setInviting] = useState(false)
 
   const rows: Row[] = useMemo(
     () =>
@@ -66,7 +70,7 @@ function Dashboard({ students, rules }: { students: MentorStudent[]; rules: Rada
         <div className="welcome__main">
           <p className="welcome__eyebrow">{todayLong}</p>
           <h1 id="radar-titulo" className="welcome__title">
-            {greeting()}, {mentor.name.split(' ')[0]}.
+            {greeting()}{firstName ? `, ${firstName}` : ''}.
           </h1>
           <p className="welcome__intro">
             {needHelp === 0 ? (
@@ -81,6 +85,9 @@ function Dashboard({ students, rules }: { students: MentorStudent[]; rules: Rada
             )}
           </p>
           <div className="welcome__links">
+            <Button className="welcome__cta" iconLeft={<UserPlus />} onClick={() => setInviting(true)}>
+              Convidar aluno
+            </Button>
             <Link to="/mentor/configuracoes" className="welcome__link">
               <Settings2 aria-hidden="true" /> Regras do radar
             </Link>
@@ -93,6 +100,7 @@ function Dashboard({ students, rules }: { students: MentorStudent[]; rules: Rada
           <RadarCount label="Em dia" value={count('em-dia')} tone="em-dia" />
         </dl>
       </section>
+      <InviteDialog open={inviting} onClose={() => setInviting(false)} />
 
       {/* Lista de alunos */}
       <section className="students" aria-labelledby="alunos-titulo">

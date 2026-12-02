@@ -141,3 +141,22 @@
 .check__label { font-size: var(--text-md); color: var(--color-text); }
 .check__input:checked ~ .check__text .check__label { color: var(--color-text-muted); }
 .check__description { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+/* Campo de senha com botão de mostrar */
+.control--password { padding-right: 3.25rem; }
+.control-wrap__toggle {
+  position: absolute;
+  right: var(--space-1);
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+}
+.control-wrap__toggle:hover { background: var(--color-surface-hover); color: var(--color-text); }
+.control-wrap__toggle svg { width: var(--icon-md); height: var(--icon-md); }

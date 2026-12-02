@@ -26,6 +26,7 @@ import {
 import { PHASES } from '../../data/phases'
 import type { Announcement, Checkin, Exam, StudentHome, WeekOrientation, WeekPlan } from '../../data/types'
 import { useAsync } from '../../hooks/useAsync'
+import { useAuth } from '../../auth/AuthProvider'
 import { ExampleNotice } from './ExampleNotice'
 import { GoalItem } from './GoalItem'
 import { LogDialog } from './LogDialog'
@@ -35,6 +36,7 @@ import './home.css'
 const todayLong = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
 
 export function HomePage() {
+  const { profile } = useAuth()
   const week = startOfWeek()
   const state = useAsync(() =>
     Promise.all([getStudentHome(), listExams(), getWeekPlan(week), getWeekOrientation(), getCheckin(week), listAnnouncements()]),
@@ -44,7 +46,7 @@ export function HomePage() {
   if (state.status === 'error') return <ErrorState onRetry={state.reload} />
 
   const [home, exams, plan, orientation, checkin, announcements] = state.data
-  if (!home.track) return <Welcome name={home.studentName} />
+  if (!home.track) return <Welcome name={profile?.full_name ?? ''} />
   return <Dashboard home={home} exams={exams} plan={plan} orientation={orientation} checkin={checkin} announcements={announcements} />
 }
 
@@ -70,7 +72,8 @@ function Dashboard({
   const track = home.track!
   const actions = useGoalActions(plan.logs)
   const { logs, statusOf, today } = actions
-  const firstName = home.studentName.split(' ')[0]
+  const { profile } = useAuth()
+  const firstName = (profile?.full_name ?? '').split(' ')[0]
 
   // Jornada
   const trackExams = exams.filter((e) => track.examIds.includes(e.id))
@@ -110,7 +113,7 @@ function Dashboard({
         <div className="welcome__main">
           <p className="welcome__eyebrow">{todayLong}</p>
           <h1 id="saudacao" className="welcome__title">
-            {greeting()}, {firstName}.
+            {greeting()}{firstName ? `, ${firstName}` : ''}.
           </h1>
           <p className="welcome__intro">
             {focusNext ? (
@@ -378,7 +381,7 @@ function Welcome({ name }: { name: string }) {
         <div className="welcome__main">
           <p className="welcome__eyebrow">{todayLong}</p>
           <h1 id="saudacao" className="welcome__title">
-            {greeting()}, {name.split(' ')[0]}.
+            {greeting()}{name ? `, ${name.split(' ')[0]}` : ''}.
           </h1>
           <p className="welcome__intro">
             Aqui você organiza sua preparação com o seu mentor: metas da semana, materiais e a contagem até as suas provas. O
