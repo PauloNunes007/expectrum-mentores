@@ -5,8 +5,11 @@
  * navegador. Quando o Supabase estiver pronto, só ESTE arquivo muda:
  * as telas continuam iguais.
  */
+import { SEED_MENTOR_STUDENTS, SEED_STUDENT_WEEKS } from './seed'
+import { DEFAULT_RULES } from './radar'
 import { SEED_ANNOUNCEMENTS, SEED_EXAMS, SEED_GOALS, SEED_LOGS, SEED_MATERIALS, SEED_MENTOR_NAME, SEED_ORIENTATION, SEED_PHASE, SEED_STUDENT_NAME } from './seed'
 import { todayISO } from './goals'
+import type { MentorStudent, RadarRules } from './types'
 import type { Announcement, Checkin, Exam, GoalLog, MaterialAssignment, MaterialStatus, StudentHome, StudentTrack, WeekOrientation, WeekPlan } from './types'
 
 /** Indica para as telas que os dados ainda são de exemplo. */
@@ -189,4 +192,37 @@ export async function markAnnouncementsRead(ids: string[]): Promise<void> {
   ids.forEach((id) => read.add(id))
   writeJSON(READ_KEY, [...read])
   window.dispatchEvent(new Event(MURAL_EVENT))
+}
+
+/* =========================================================
+   Lado do mentor
+   ========================================================= */
+
+export function getCurrentMentor() {
+  return { name: SEED_MENTOR_NAME, role: 'Mentor' }
+}
+
+export async function listMentorStudents(): Promise<MentorStudent[]> {
+  await wait()
+  return SEED_MENTOR_STUDENTS
+}
+
+export async function getMentorStudent(id: string): Promise<{ student: MentorStudent; week: WeekPlan } | null> {
+  await wait()
+  const student = SEED_MENTOR_STUDENTS.find((s) => s.id === id)
+  if (!student) return null
+  const w = SEED_STUDENT_WEEKS[id]
+  return { student, week: { weekStart: w.goals[0]?.weekStart ?? '', mentorName: SEED_MENTOR_NAME, goals: w.goals, logs: w.logs } }
+}
+
+const RULES_KEY = 'exemplo:regras-radar'
+
+export async function getRadarRules(): Promise<RadarRules> {
+  await wait(100)
+  return { ...DEFAULT_RULES, ...readJSON<Partial<RadarRules>>(RULES_KEY, {}) }
+}
+
+export async function saveRadarRules(rules: RadarRules): Promise<void> {
+  await wait()
+  writeJSON(RULES_KEY, rules)
 }

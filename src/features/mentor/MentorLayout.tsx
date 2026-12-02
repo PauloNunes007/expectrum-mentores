@@ -1,0 +1,58 @@
+import { useEffect, useState } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
+import { BottomNav, Brand, Sidebar, TopBar, UserChip } from '../../components/nav'
+import { getCurrentMentor, getRadarRules, listMentorStudents } from '../../data/api'
+import { radarStatus } from '../../data/radar'
+import { mentorNav } from './nav'
+import '../aluno/student.css'
+import '../aluno/home.css'
+import './mentor.css'
+
+/** Evento disparado quando as regras do radar mudam (o selo da navegação recalcula). */
+export const RADAR_EVENT = 'radar-atualizado'
+
+/**
+ * Estrutura das telas do mentor (pensadas primeiro para o computador).
+ * Mesma base do aluno: barra lateral no computador, barras superior e inferior no celular.
+ */
+export function MentorLayout() {
+  const { pathname } = useLocation()
+  const mentor = getCurrentMentor()
+  const [attention, setAttention] = useState(0)
+
+  // Quantos alunos precisam de atenção (atenção + sumidos): selo no item Painel.
+  useEffect(() => {
+    let active = true
+    const load = () =>
+      Promise.all([listMentorStudents(), getRadarRules()]).then(([students, rules]) => {
+        if (active) setAttention(students.filter((s) => radarStatus(s, rules).status !== 'em-dia').length)
+      })
+    void load()
+    window.addEventListener(RADAR_EVENT, load)
+    return () => {
+      active = false
+      window.removeEventListener(RADAR_EVENT, load)
+    }
+  }, [])
+
+  const items = mentorNav(attention)
+  const title = pathname.startsWith('/mentor/alunos/')
+    ? 'Aluno'
+    : (items.find((i) => i.to === pathname)?.label ?? 'Painel')
+
+  return (
+    <div className="student-shell">
+      <a href="#conteudo" className="skip-link">
+        Pular para o conteúdo
+      </a>
+      <Sidebar items={items} className="student-shell__sidebar" footer={<UserChip name={mentor.name} role={mentor.role} />} />
+      <div className="student-shell__main">
+        <TopBar title={title} leading={<Brand compact />} className="student-shell__topbar" />
+        <main id="conteudo" className="student-page">
+          <Outlet />
+        </main>
+      </div>
+      <BottomNav items={items} className="student-shell__bottom" />
+    </div>
+  )
+}

@@ -9,6 +9,12 @@ import { CheckinPage } from './features/aluno/CheckinPage'
 import { MaterialsPage } from './features/aluno/MaterialsPage'
 import { MuralPage } from './features/aluno/MuralPage'
 import { TrackOverviewPage } from './features/aluno/TrackOverviewPage'
+import { MentorLayout } from './features/mentor/MentorLayout'
+import { DashboardPage } from './features/mentor/DashboardPage'
+import { StudentPage } from './features/mentor/StudentPage'
+import { SettingsPage } from './features/mentor/SettingsPage'
+import { PlannedPage } from './features/mentor/PlannedPage'
+import { EntryPage } from './pages/EntryPage'
 
 /** Rotas do site. */
 export function App() {
@@ -28,7 +34,19 @@ export function App() {
         <Route path="perfil" element={<ProfilePage />} />
       </Route>
 
-      <Route path="*" element={<Navigate to="/aluno" replace />} />
+      {/* Mentor */}
+      <Route path="/mentor" element={<MentorLayout />}>
+        <Route index element={<DashboardPage />} />
+        <Route path="alunos/:id" element={<StudentPage />} />
+        <Route path="metas" element={<PlannedPage title="Metas da semana" description="Aqui você vai montar a semana de cada aluno, com dia e tempo de cada meta, e duplicar a semana anterior." />} />
+        <Route path="materiais" element={<PlannedPage title="Materiais" description="Aqui você vai subir PDFs ou colar links e enviar para um ou vários alunos." />} />
+        <Route path="mural" element={<PlannedPage title="Mural" description="Aqui você vai publicar avisos para todos os alunos ou para um aluno só." />} />
+        <Route path="configuracoes" element={<SettingsPage />} />
+      </Route>
+
+      {/* Provisória até existir login */}
+      <Route path="/" element={<EntryPage />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
 }

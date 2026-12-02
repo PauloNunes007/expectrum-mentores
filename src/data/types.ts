@@ -143,3 +143,40 @@ export interface Announcement {
   publishedOn: string
   read: boolean
 }
+
+/* ---------- Lado do mentor ---------- */
+
+export type StudentStatus = 'em-dia' | 'atencao' | 'sumido'
+
+/** Regras do radar de abandono (configuráveis em um lugar só). */
+export interface RadarRules {
+  /** Atenção quando o cumprimento das metas vencidas fica abaixo deste % */
+  attentionBelowPercent: number
+  /** Atenção quando está sem registro há este número de dias */
+  attentionAfterDays: number
+  /** Sumido quando está sem registro há este número de dias */
+  missingAfterDays: number
+}
+
+/** Resumo de um aluno para o painel do mentor. */
+export interface MentorStudent {
+  id: string
+  name: string
+  course: string
+  focusExamName: string
+  phase: Phase
+  goalsTotal: number
+  /** Metas cujo dia já passou (as que "venceram"). */
+  goalsDue: number
+  /** Metas feitas (inclui adiantadas). */
+  goalsDone: number
+  /** Metas vencidas que foram feitas. */
+  goalsDueDone: number
+  minutesStudied: number
+  minutesPlanned: number
+  lastLogOn: string | null
+  checkin: Checkin | null
+  materials: Record<MaterialStatus, number>
+  /** Cumprimento das últimas semanas (mais antiga primeiro). */
+  history: Array<{ weekStart: string; percent: number }>
+}
