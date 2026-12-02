@@ -8,16 +8,26 @@ import { BrandProvider } from './theme/BrandProvider'
 import { AuthProvider } from './auth/AuthProvider'
 import { App } from './App'
 
+// Limpa dados antigos do modo de exemplo, que ficavam guardados no navegador
+// e apareciam para qualquer conta aberta nele.
+try {
+  Object.keys(localStorage)
+    .filter((k) => k.startsWith('exemplo:'))
+    .forEach((k) => localStorage.removeItem(k))
+} catch {
+  /* sem armazenamento */
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider>
-      <BrandProvider>
-        <AuthProvider>
+      <AuthProvider>
+        <BrandProvider>
           <BrowserRouter>
             <App />
           </BrowserRouter>
-        </AuthProvider>
-      </BrandProvider>
+        </BrandProvider>
+      </AuthProvider>
     </ThemeProvider>
   </StrictMode>,
 )

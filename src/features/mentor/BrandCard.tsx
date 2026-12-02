@@ -35,13 +35,21 @@ export function BrandCard() {
   // Variáveis de cor só dentro da prévia
   const previewStyle = (draft?.hue != null ? brandTokens(draft.hue, draft.saturation) : {}) as CSSProperties
 
-  const submit = (e: FormEvent) => {
+  const [saving, setSaving] = useState(false)
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (name.trim().length > 40) return setError('Use até 40 caracteres no nome.')
     if (!draft) return setError('Digite a cor no formato #RRGGBB. Ex.: #2E7D32.')
     setError(null)
-    setBrand({ ...draft, name: name.trim() })
-    setSaved(true)
+    setSaving(true)
+    try {
+      await setBrand({ ...draft, name: name.trim() })
+      setSaved(true)
+    } catch {
+      setError('Não foi possível salvar a marca agora. Tente de novo.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   const reset = () => {
@@ -159,7 +167,7 @@ export function BrandCard() {
           </div>
         </div>
 
-        {error && choice !== 'personalizada' && (
+        {error && (choice !== 'personalizada' || !error.startsWith('Digite')) && (
           <p className="field__error" role="alert">
             {error}
           </p>
@@ -168,7 +176,7 @@ export function BrandCard() {
           <Button variant="ghost" iconLeft={<RotateCcw />} onClick={reset}>
             Usar marca padrão
           </Button>
-          <Button type="submit" iconLeft={saved ? <Check /> : undefined}>
+          <Button type="submit" loading={saving} iconLeft={saved ? <Check /> : undefined}>
             {saved ? 'Marca salva' : 'Salvar marca'}
           </Button>
         </div>

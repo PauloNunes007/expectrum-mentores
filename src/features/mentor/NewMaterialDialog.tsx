@@ -79,16 +79,17 @@ export function NewMaterialDialog({ open, students, onClose, onCreated }: Props)
           title: title.trim(),
           subject: subject.trim(),
           kind,
-          // No modo de exemplo o PDF não é enviado de verdade: fica sem endereço.
           url: kind === 'link' ? url.trim() : '',
           sizeKb: file ? Math.round(file.size / 1024) : undefined,
           note: note.trim() || undefined,
         },
         to,
+        kind === 'pdf' ? (file ?? undefined) : undefined,
       )
       onCreated(to.length ? `Material salvo e enviado para ${to.length} aluno${to.length > 1 ? 's' : ''}.` : 'Material salvo na biblioteca.')
-    } catch {
-      setErrors({ title: 'Não foi possível salvar agora. Tente de novo.' })
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Não foi possível salvar agora. Tente de novo.'
+      setErrors(kind === 'pdf' && msg.includes('PDF') ? { file: msg } : { title: msg })
       setSaving(false)
     }
   }
@@ -123,7 +124,7 @@ export function NewMaterialDialog({ open, students, onClose, onCreated }: Props)
                 {errors.file}
               </p>
             ) : (
-              <p className="field__hint">No modo de exemplo, o arquivo não é enviado de verdade.</p>
+              <p className="field__hint">O arquivo fica guardado com segurança: só os alunos que você escolher conseguem abrir.</p>
             )}
           </div>
         )}

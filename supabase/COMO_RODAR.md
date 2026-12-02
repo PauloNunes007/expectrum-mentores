@@ -8,6 +8,7 @@
 4. Clique em **Run**. Deve aparecer **Success. No rows returned**.
 5. Repita os passos 2 a 4 com o arquivo `migrations/0002_vestibulares.sql`.
 6. Repita com `migrations/0003_convite_no_cadastro.sql` (convite do mentor para o aluno).
+7. Repita com `migrations/0004_arquivos_pdf.sql` (pasta segura para os PDFs dos materiais).
 
 ## 1b. Configurar os endereços do login (uma vez só)
 

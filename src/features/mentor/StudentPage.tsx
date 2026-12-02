@@ -3,15 +3,16 @@
  * Pergunta principal: "como esse aluno está e o que eu faço?"
  * Mostra o motivo do status, metas da semana, histórico, último check-in e materiais.
  */
+import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AlertTriangle, ArrowLeft, CalendarPlus, CheckCircle2, Clock, Megaphone, UserX } from 'lucide-react'
-import { Badge, Button, Card, EmptyState, ErrorState, ProgressBar, Skeleton, StatusBadge } from '../../components/ui'
-import { getMentorStudent, getRadarRules } from '../../data/api'
+import { Badge, Button, Card, EmptyState, ErrorState, Field, ProgressBar, Select, Skeleton, StatusBadge } from '../../components/ui'
+import { getMentorStudent, getRadarRules, setStudentPhase } from '../../data/api'
 import { DAY_SHORT, formatMinutes, goalDetail, goalStatus, todayISO } from '../../data/goals'
 import { formatShortDate } from '../../data/exams'
 import { PHASES } from '../../data/phases'
 import { daysSinceLog, duePercent, lastLogLabel, radarStatus } from '../../data/radar'
-import type { MentorStudent, RadarRules, WeekPlan } from '../../data/types'
+import type { MentorStudent, Phase, RadarRules, WeekPlan } from '../../data/types'
 import { useAsync } from '../../hooks/useAsync'
 import { ExampleNotice } from '../aluno/ExampleNotice'
 
@@ -45,15 +46,29 @@ export function StudentPage() {
         }
       />
     )
-  return <StudentDetail student={data.student} week={data.week} rules={rules} />
+  return <StudentDetail student={data.student} week={data.week} rules={rules} hasTrack={data.hasTrack} />
 }
 
-function StudentDetail({ student, week, rules }: { student: MentorStudent; week: WeekPlan; rules: RadarRules }) {
+function StudentDetail({ student, week, rules, hasTrack }: { student: MentorStudent; week: WeekPlan; rules: RadarRules; hasTrack: boolean }) {
+  const [phaseValue, setPhaseValue] = useState<Phase>(student.phase)
+  const [phaseMsg, setPhaseMsg] = useState<string | null>(null)
+  const changePhase = async (v: string) => {
+    const prev = phaseValue
+    setPhaseValue(v as Phase)
+    setPhaseMsg(null)
+    try {
+      await setStudentPhase(student.id, v as Phase)
+      setPhaseMsg('Fase atualizada. O aluno já vê na tela inicial.')
+    } catch {
+      setPhaseValue(prev)
+      setPhaseMsg('Não foi possível mudar a fase agora. Tente de novo.')
+    }
+  }
   const navigate = useNavigate()
   const radar = radarStatus(student, rules)
   const days = daysSinceLog(student)
   const percent = duePercent(student)
-  const phase = PHASES.find((p) => p.id === student.phase)!
+  const phase = PHASES.find((p) => p.id === phaseValue)!
   const logs = Object.fromEntries(week.logs.map((l) => [l.goalId, l]))
   const today = todayISO()
   const initials = student.name
@@ -178,6 +193,27 @@ function StudentDetail({ student, week, rules }: { student: MentorStudent; week:
         </div>
 
         <div className="home2__side">
+          {/* Fase da preparação (definida pelo mentor) */}
+          <Card as="section" aria-labelledby="fase-aluno">
+            <h2 id="fase-aluno" className="home2__h2 side-title">
+              Fase da preparação
+            </h2>
+            {hasTrack ? (
+              <>
+                <Field label="Fase atual" hint="O aluno vê a fase na tela inicial.">
+                  <Select value={phaseValue} onChange={changePhase} options={PHASES.map((p) => ({ value: p.id, label: p.label, description: p.description }))} />
+                </Field>
+                {phaseMsg && (
+                  <p className="home2__sub" role="status">
+                    {phaseMsg}
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="home2__sub">O aluno ainda não montou a trilha. A fase pode ser definida depois disso.</p>
+            )}
+          </Card>
+
           {/* Último check-in */}
           <Card as="section" aria-labelledby="checkin-aluno">
             <h2 id="checkin-aluno" className="home2__h2 side-title">
@@ -218,7 +254,7 @@ function StudentDetail({ student, week, rules }: { student: MentorStudent; week:
                 <h2 id="historico" className="home2__h2">
                   Histórico de cumprimento
                 </h2>
-                <p className="home2__sub">Últimas {student.history.length} semanas</p>
+                <p className="home2__sub">{student.history.length ? `Últimas ${student.history.length} semanas com metas` : 'Aparece a partir da segunda semana com metas.'}</p>
               </div>
             </header>
             <ol className="history">

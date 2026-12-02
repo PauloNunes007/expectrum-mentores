@@ -57,8 +57,14 @@ function Dashboard({ students, rules }: { students: MentorStudent[]; rules: Rada
         <EmptyState
           icon={<Users />}
           title="Você ainda não tem alunos"
-          description="Quando o login estiver pronto, você vai gerar um link de convite. Os alunos aparecem aqui assim que criarem a conta."
+          description="Gere um link de convite e envie para seus alunos pelo WhatsApp ou e-mail. Eles aparecem aqui assim que criarem a conta."
+          action={
+            <Button iconLeft={<UserPlus />} onClick={() => setInviting(true)}>
+              Convidar aluno
+            </Button>
+          }
         />
+        <InviteDialog open={inviting} onClose={() => setInviting(false)} />
       </div>
     )
   }

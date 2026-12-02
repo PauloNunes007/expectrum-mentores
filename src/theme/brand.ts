@@ -182,21 +182,12 @@ export function brandCss(settings: BrandSettings) {
     .join(';')}}`
 }
 
-/* ---------- Guardar e aplicar ---------- */
+/* ---------- Aplicar ---------- */
 
-const BRAND_KEY = 'exemplo:marca'
 /** CSS pronto, lido pelo index.html antes da página aparecer (evita "piscar"). */
 export const BRAND_CSS_KEY = 'marca-css'
 
-export function readBrand(): BrandSettings {
-  try {
-    const raw = localStorage.getItem(BRAND_KEY)
-    return raw ? { ...DEFAULT_BRAND, ...(JSON.parse(raw) as Partial<BrandSettings>) } : DEFAULT_BRAND
-  } catch {
-    return DEFAULT_BRAND
-  }
-}
-
+/** Aplica a marca na página e guarda o CSS só para o próximo carregamento. */
 export function applyBrand(settings: BrandSettings) {
   let el = document.getElementById('marca') as HTMLStyleElement | null
   if (!el) {
@@ -204,17 +195,14 @@ export function applyBrand(settings: BrandSettings) {
     el.id = 'marca'
     document.head.appendChild(el)
   }
-  el.textContent = brandCss(settings)
+  const css = brandCss(settings)
+  el.textContent = css
   document.title = settings.name.trim() || PLATFORM_NAME
-}
-
-export function saveBrand(settings: BrandSettings) {
-  applyBrand(settings)
   try {
-    localStorage.setItem(BRAND_KEY, JSON.stringify(settings))
-    localStorage.setItem(BRAND_CSS_KEY, brandCss(settings))
+    if (css) localStorage.setItem(BRAND_CSS_KEY, css)
+    else localStorage.removeItem(BRAND_CSS_KEY)
   } catch {
-    throw new Error('Não foi possível salvar a marca neste navegador.')
+    /* sem armazenamento: só não evita o "piscar" */
   }
 }
 
