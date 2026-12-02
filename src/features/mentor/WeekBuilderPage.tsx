@@ -278,7 +278,7 @@ function Builder({ student, week, previous }: { student: MentorStudent; week: Me
 
         <Card as="section">
           <Field label="Orientação da semana" optional hint="Aparece em destaque na tela inicial do aluno.">
-            <Textarea rows={4} value={orientation} onChange={(e) => setOrientation(e.target.value)} maxLength={400} placeholder="Ex.: foco em exatas nesta semana…" />
+            <Textarea rows={6} value={orientation} onChange={(e) => setOrientation(e.target.value)} maxLength={400} placeholder="Ex.: foco em exatas nesta semana…" />
           </Field>
         </Card>
 

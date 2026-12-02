@@ -295,7 +295,7 @@ function FieldsDemo() {
         <Autocomplete value={course} onChange={setCourse} suggestions={['Medicina', 'Medicina Veterinária', 'Direito', 'Engenharia']} placeholder="Ex.: Medicina" />
       </Field>
       <Field label="Qual foi sua maior dificuldade na semana?" optional>
-        <Textarea placeholder="Escreva em poucas palavras" rows={3} />
+        <Textarea placeholder="Escreva em poucas palavras" rows={4} />
       </Field>
       <Field label="Campo desativado">
         <TextInput defaultValue="Definido pelo mentor" disabled />

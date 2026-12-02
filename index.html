@@ -11,6 +11,14 @@
       try {
         var t = localStorage.getItem('tema')
         if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t)
+        // Marca do mentor (cores), aplicada antes da página aparecer
+        var css = localStorage.getItem('marca-css')
+        if (css) {
+          var st = document.createElement('style')
+          st.id = 'marca'
+          st.textContent = css
+          document.head.appendChild(st)
+        }
       } catch (e) {}
     </script>
   </head>

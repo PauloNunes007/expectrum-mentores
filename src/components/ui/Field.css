@@ -61,10 +61,17 @@
 
 .control--textarea {
   height: auto;
-  padding: var(--space-3);
+  min-height: 9rem;
+  max-height: 28rem;
+  padding: var(--space-3) var(--space-4);
   line-height: var(--leading-normal);
   resize: vertical;
+  /* cresce com o texto (navegadores que suportam) */
+  field-sizing: content;
 }
+.textarea-wrap { display: flex; flex-direction: column; gap: var(--space-1); }
+.textarea-count { align-self: flex-end; font-size: var(--text-xs); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.textarea-count--low { color: var(--color-warning); font-weight: var(--weight-semibold); }
 
 .control-wrap { position: relative; }
 .control-wrap__icon {

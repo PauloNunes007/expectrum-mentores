@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { BottomNav, Brand, Sidebar, TopBar, UserChip } from '../../components/nav'
+import { BottomNav, Brand, PoweredBy, Sidebar, TopBar, UserChip } from '../../components/nav'
 import { getCurrentMentor, getRadarRules, listMentorStudents } from '../../data/api'
 import { radarStatus } from '../../data/radar'
 import { mentorNav } from './nav'
@@ -47,7 +47,7 @@ export function MentorLayout() {
       <a href="#conteudo" className="skip-link">
         Pular para o conteúdo
       </a>
-      <Sidebar items={items} className="student-shell__sidebar" footer={<UserChip name={mentor.name} role={mentor.role} />} />
+      <Sidebar items={items} className="student-shell__sidebar" footer={<><UserChip name={mentor.name} role={mentor.role} /><PoweredBy /></>} />
       <div className="student-shell__main">
         <TopBar title={title} leading={<Brand compact />} className="student-shell__topbar" />
         <main id="conteudo" className="student-page">

@@ -4,14 +4,17 @@ import { BrowserRouter } from 'react-router-dom'
 import './styles/tokens.css'
 import './styles/base.css'
 import { ThemeProvider } from './theme/ThemeProvider'
+import { BrandProvider } from './theme/BrandProvider'
 import { App } from './App'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+      <BrandProvider>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </BrandProvider>
     </ThemeProvider>
   </StrictMode>,
 )

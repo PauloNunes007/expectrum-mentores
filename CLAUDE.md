@@ -72,7 +72,11 @@ O arquivo **DESIGN.md** é a fonte da verdade visual. Siga ele em tudo, inclusiv
 - Status por aluno de **não aberto**, **aberto** e **concluído**.
 - Limite de tamanho por PDF e incentivo ao uso de links, para caber no armazenamento gratuito do Supabase.
 
-### 6. Painel do mentor com radar de abandono
+### 6. Marca do mentor
+- O mentor define o nome da mentoria e a cor da marca (ver DESIGN.md, "Marca do mentor"). Vale para ele e para os alunos dele.
+- Crédito discreto "feito com Expectrum".
+
+### 7. Painel do mentor com radar de abandono
 - Todos os alunos numa tela, cada um com status **em dia**, **atenção** ou **sumido**.
 - Regras iniciais, configuráveis em um lugar só.
   - **Atenção** quando o cumprimento da semana está abaixo de 50% ou sem registro há 3 dias.
@@ -100,6 +104,7 @@ Tabelas sugeridas, ajuste se necessário e explique o motivo.
 - `checkins`
 - `announcements` com os avisos do mural (para todos os alunos do mentor ou para um aluno)
 - `materials` e `material_assignments`
+- `mentor_settings` com nome da mentoria, cor da marca e regras do radar
 
 **Segurança é obrigatória.** Ative Row Level Security em todas as tabelas. O mentor só lê e altera dados dos próprios alunos. O aluno só lê e altera os próprios dados. Teste essas regras antes de considerar qualquer etapa pronta. Nunca coloque a chave secreta (service role) no front end.
 

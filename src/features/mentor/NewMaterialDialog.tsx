@@ -135,7 +135,7 @@ export function NewMaterialDialog({ open, students, onClose, onCreated }: Props)
           <Autocomplete value={subject} onChange={setSubject} suggestions={SUBJECTS} placeholder="Ex.: Matemática" maxLength={40} />
         </Field>
         <Field label="Recado para o aluno" optional hint="Aparece junto do material. Ex.: faça antes da meta de quinta.">
-          <Textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} maxLength={160} />
+          <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} maxLength={160} />
         </Field>
 
         <StudentPicker students={students} selected={to} onChange={setTo} />

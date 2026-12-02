@@ -56,7 +56,7 @@ export function Field({ label, hint, error, optional, className, children }: Fie
         </p>
       )}
       {error && (
-        <p id={errorId} className="field__error">
+        <p id={errorId} className="field__error" role="alert">
           <AlertCircle aria-hidden="true" />
           {error}
         </p>
@@ -85,9 +85,25 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function T
   )
 })
 
+/**
+ * Caixa de texto longo. Começa confortável (6 linhas), cresce sozinha
+ * conforme a pessoa escreve e mostra quantos caracteres faltam quando há limite.
+ */
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(
-  function Textarea({ className, rows = 4, ...rest }, ref) {
-    return <textarea ref={ref} rows={rows} className={cx('control', 'control--textarea', className)} {...rest} />
+  function Textarea({ className, rows = 6, maxLength, value, ...rest }, ref) {
+    const area = (
+      <textarea ref={ref} rows={rows} maxLength={maxLength} value={value} className={cx('control', 'control--textarea', className)} {...rest} />
+    )
+    if (!maxLength || typeof value !== 'string') return area
+    const left = maxLength - value.length
+    return (
+      <div className="textarea-wrap">
+        {area}
+        <span className={cx('textarea-count', left < 40 && 'textarea-count--low')} aria-live={left < 40 ? 'polite' : undefined}>
+          {value.length}/{maxLength}
+        </span>
+      </div>
+    )
   },
 )
 

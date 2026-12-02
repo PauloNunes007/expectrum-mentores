@@ -1,6 +1,21 @@
 /* ---------- Marca ---------- */
 .brand { display: inline-flex; align-items: center; gap: var(--space-2); }
 .brand__mark { width: 28px; height: 28px; flex-shrink: 0; }
+.brand__mark--initials {
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--color-text-brand);
+  color: var(--color-surface);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.sidebar .brand__mark--initials { background: var(--color-accent); color: var(--color-text-on-accent); }
+.brand__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.brand { min-width: 0; max-width: 100%; }
+.powered-by { margin-top: var(--space-3); font-size: 0.6875rem; color: var(--color-sidebar-text); opacity: 0.75; letter-spacing: 0.02em; }
 .brand__mark-bg { fill: var(--color-text-brand); }
 .brand__mark-line {
   fill: none;

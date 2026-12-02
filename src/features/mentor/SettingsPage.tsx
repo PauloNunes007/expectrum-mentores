@@ -10,12 +10,14 @@ import { DEFAULT_RULES } from '../../data/radar'
 import type { RadarRules } from '../../data/types'
 import { useAsync } from '../../hooks/useAsync'
 import { RADAR_EVENT } from './MentorLayout'
+import { BrandCard } from './BrandCard'
 
 export function SettingsPage() {
   const state = useAsync(getRadarRules)
   return (
     <div className="home">
-      <PageHeader title="Ajustes" description="Regras do radar e preferências da sua conta." />
+      <PageHeader title="Ajustes" description="Sua marca, regras do radar e preferências da conta." />
+      <BrandCard />
       <div className="settings-grid">
         {state.status === 'loading' && <Skeleton shape="block" height="24rem" />}
         {state.status === 'error' && <ErrorState onRetry={state.reload} />}

@@ -122,10 +122,10 @@ function CheckinForm({ week, initial }: { week: string; initial: Checkin | null 
         <RatingScale label="1. Como foi sua semana de estudos?" labels={WEEK_LABELS} value={weekRating} onChange={setWeekRating} error={errors.week} />
         <RatingScale label="2. Como está sua energia?" labels={ENERGY_LABELS} value={energy} onChange={setEnergy} error={errors.energy} />
         <Field label="3. Qual foi sua maior dificuldade?" optional hint="Uma matéria, um tema ou algo da rotina.">
-          <Textarea rows={3} value={difficulty} onChange={(e) => setDifficulty(e.target.value)} maxLength={500} />
+          <Textarea rows={5} value={difficulty} onChange={(e) => setDifficulty(e.target.value)} maxLength={500} />
         </Field>
         <Field label="4. Quer dizer algo ao seu mentor?" optional>
-          <Textarea rows={3} value={message} onChange={(e) => setMessage(e.target.value)} maxLength={500} />
+          <Textarea rows={5} value={message} onChange={(e) => setMessage(e.target.value)} maxLength={500} />
         </Field>
         {errors.save && (
           <p className="field__error" role="alert">

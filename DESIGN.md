@@ -59,6 +59,14 @@ A identidade é um **azul institucional com luz**: oceano profundo para estrutur
 - **Proibido:** degradês com outras cores (roxo, rosa, verde), brilhos, manchas coloridas, efeito de vidro exagerado e neon.
 - A profundidade vem de **camadas**: fundo com leve tonalidade → cartões brancos com sombra suave → painel azul de destaque.
 
+### Marca do mentor (white label)
+
+Cada mentor pode personalizar a plataforma para os alunos dele, **com limites**:
+- **Nome da mentoria:** substitui "Expectrum" no menu e no título da página. O símbolo vira as iniciais do nome. Um crédito discreto "feito com Expectrum" aparece no rodapé da barra lateral.
+- **Cor da marca:** o mentor escolhe **um tom** (opções prontas ou a cor dele em hexadecimal). A paleta inteira é gerada a partir desse tom em `src/theme/brand.ts`, e a claridade de cada cor é **ajustada automaticamente para passar no contraste AA** nos dois temas.
+- O mentor **não** altera tipografia, espaçamentos, cantos, sombras, cores de status (em dia, atenção, sumido) nem a estrutura das telas.
+- Sem personalização, valem exatamente os valores desta seção.
+
 ## 3. SISTEMA DE TEMAS: CLARO E ESCURO
 
 A plataforma oferece dois temas completos, com a mesma identidade:

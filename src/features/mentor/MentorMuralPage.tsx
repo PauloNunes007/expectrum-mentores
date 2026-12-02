@@ -84,7 +84,7 @@ function Mural({ initial, students }: { initial: StoredAnnouncement[]; students:
             <TextInput value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} placeholder="Ex.: Simulado no sábado" />
           </Field>
           <Field label="Mensagem" error={errors.body} hint="Seja direto: o que, quando e o que o aluno precisa fazer.">
-            <Textarea rows={4} value={body} onChange={(e) => setBody(e.target.value)} maxLength={600} />
+            <Textarea rows={10} value={body} onChange={(e) => setBody(e.target.value)} maxLength={600} />
           </Field>
           {message && (
             <p className="builder-publish__msg builder-publish__msg--ok" role="status">
