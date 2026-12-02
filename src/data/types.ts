@@ -165,6 +165,7 @@ export interface MentorStudent {
   course: string
   focusExamName: string
   phase: Phase
+  hoursPerDay: number
   goalsTotal: number
   /** Metas cujo dia já passou (as que "venceram"). */
   goalsDue: number
@@ -179,4 +180,20 @@ export interface MentorStudent {
   materials: Record<MaterialStatus, number>
   /** Cumprimento das últimas semanas (mais antiga primeiro). */
   history: Array<{ weekStart: string; percent: number }>
+}
+
+/** Semana montada pelo mentor para um aluno. */
+export interface MentorWeek {
+  studentId: string
+  weekStart: string
+  goals: WeeklyGoal[]
+  orientation: string
+  /** true se a semana já foi publicada (ou veio pronta do exemplo). */
+  published: boolean
+}
+
+/** Aviso do mural com destinatário (para guardar avisos novos). */
+export interface StoredAnnouncement extends Announcement {
+  /** null = todos os alunos do mentor */
+  studentId: string | null
 }

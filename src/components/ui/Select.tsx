@@ -35,6 +35,7 @@ export function Select({ options, value, onChange, placeholder = 'Escolha uma op
   const buttonId = id ?? `${autoId}-botao`
   const listId = `${autoId}-lista`
   const [open, setOpen] = useState(false)
+  const [up, setUp] = useState(false)
   const [active, setActive] = useState(0)
   const rootRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
@@ -61,6 +62,7 @@ export function Select({ options, value, onChange, placeholder = 'Escolha uma op
 
   const openList = () => {
     setActive(selectedIndex >= 0 ? selectedIndex : 0)
+    setUp(shouldOpenUp(rootRef.current))
     setOpen(true)
   }
   const choose = (i: number) => {
@@ -118,7 +120,7 @@ export function Select({ options, value, onChange, placeholder = 'Escolha uma op
   }
 
   return (
-    <div ref={rootRef} className={cx('select', open && 'select--open', className)}>
+    <div ref={rootRef} className={cx('select', open && 'select--open', up && 'select--up', className)}>
       <button
         id={buttonId}
         type="button"
@@ -159,4 +161,27 @@ export function Select({ options, value, onChange, placeholder = 'Escolha uma op
       </ul>
     </div>
   )
+}
+
+/**
+ * Abre a lista para cima quando não cabe embaixo (ex.: perto do fim de uma
+ * janela sobreposta ou da tela). Considera o contêiner com rolagem mais próximo.
+ */
+function shouldOpenUp(el: HTMLElement | null, menuHeight = 280) {
+  if (!el) return false
+  const rect = el.getBoundingClientRect()
+  let bottom = window.innerHeight
+  let top = 0
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowY
+    if (o === 'auto' || o === 'scroll' || o === 'hidden') {
+      const r = p.getBoundingClientRect()
+      bottom = Math.min(bottom, r.bottom)
+      top = Math.max(top, r.top)
+      break
+    }
+  }
+  const below = bottom - rect.bottom
+  const above = rect.top - top
+  return below < menuHeight && above > below
 }

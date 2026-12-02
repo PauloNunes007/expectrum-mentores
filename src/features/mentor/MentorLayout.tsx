@@ -6,6 +6,7 @@ import { radarStatus } from '../../data/radar'
 import { mentorNav } from './nav'
 import '../aluno/student.css'
 import '../aluno/home.css'
+import '../aluno/goals.css'
 import './mentor.css'
 
 /** Evento disparado quando as regras do radar mudam (o selo da navegação recalcula). */

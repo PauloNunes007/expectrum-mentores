@@ -6,7 +6,7 @@
  * parecerem datas oficiais. As datas reais virão da tabela `exams`,
  * preenchida a partir dos editais.
  */
-import type { Announcement, Checkin, Exam, GoalLog, Material, MaterialStatus, MentorStudent, Phase, WeeklyGoal } from './types'
+import type { Announcement, Checkin, Exam, GoalLog, Material, MaterialStatus, Phase, WeeklyGoal } from './types'
 import { addDays, startOfWeek, todayISO, weekdayIndex } from './goals'
 
 function daysFromToday(days: number) {
@@ -176,13 +176,15 @@ export const SEED_ANNOUNCEMENTS: Announcement[] = [
 
 /* ---------- Alunos do mentor (EXEMPLO) ----------
    Cada perfil descreve o comportamento do aluno na semana; as metas e os
-   registros são gerados a partir do mesmo modelo de metas do aluno. */
-interface SeedStudentProfile {
+   registros são gerados a partir do mesmo modelo de metas. A Ana é a
+   mesma aluna do lado do aluno (usa SEED_GOALS e SEED_LOGS). */
+export interface SeedStudentProfile {
   id: string
   name: string
   course: string
   focusExamName: string
   phase: Phase
+  hoursPerDay: number
   /** Fração das metas vencidas que o aluno fez (0 a 1). */
   doneRatio: number
   /** Dias desde o último registro (null = nunca). */
@@ -192,19 +194,20 @@ interface SeedStudentProfile {
   history: number[]
 }
 
-const SEED_STUDENT_PROFILES: SeedStudentProfile[] = [
-  { id: 'ana', name: 'Ana Souza', course: 'Medicina', focusExamName: 'Fuvest', phase: 'aprofundamento', doneRatio: 0.67, lastLogDaysAgo: 0, materials: { 'nao-aberto': 2, aberto: 2, concluido: 1 }, history: [72, 80, 64, 85] },
-  { id: 'bruno', name: 'Bruno Lima', course: 'Engenharia', focusExamName: 'Unicamp', phase: 'aprofundamento', doneRatio: 1, lastLogDaysAgo: 0, checkin: { weekRating: 4, energy: 4, difficulty: 'Geometria espacial', messageToMentor: '' }, materials: { 'nao-aberto': 0, aberto: 1, concluido: 4 }, history: [90, 95, 88, 100] },
-  { id: 'carla', name: 'Carla Mendes', course: 'Direito', focusExamName: 'ENEM', phase: 'base', doneRatio: 0.34, lastLogDaysAgo: 1, checkin: { weekRating: 2, energy: 2, difficulty: 'Conciliar com o trabalho', messageToMentor: 'Essa semana está corrida, vou tentar recuperar no sábado.' }, materials: { 'nao-aberto': 3, aberto: 1, concluido: 1 }, history: [70, 55, 48, 40] },
-  { id: 'diego', name: 'Diego Rocha', course: 'Arquitetura', focusExamName: 'Fuvest', phase: 'base', doneRatio: 0, lastLogDaysAgo: 8, materials: { 'nao-aberto': 4, aberto: 0, concluido: 1 }, history: [60, 45, 20, 0] },
-  { id: 'elisa', name: 'Elisa Prado', course: 'Psicologia', focusExamName: 'UERJ', phase: 'reta-final', doneRatio: 0.8, lastLogDaysAgo: 4, materials: { 'nao-aberto': 1, aberto: 2, concluido: 2 }, history: [85, 82, 90, 78] },
-  { id: 'felipe', name: 'Felipe Nunes', course: 'Medicina', focusExamName: 'Unicamp', phase: 'aprofundamento', doneRatio: 0.9, lastLogDaysAgo: 0, checkin: { weekRating: 5, energy: 4, difficulty: '', messageToMentor: '' }, materials: { 'nao-aberto': 0, aberto: 0, concluido: 5 }, history: [88, 92, 95, 93] },
-  { id: 'gabriela', name: 'Gabriela Torres', course: 'Ciência da Computação', focusExamName: 'ENEM', phase: 'aprofundamento', doneRatio: 1, lastLogDaysAgo: 1, materials: { 'nao-aberto': 1, aberto: 1, concluido: 3 }, history: [75, 80, 86, 90] },
-  { id: 'heitor', name: 'Heitor Campos', course: 'Odontologia', focusExamName: 'ENEM', phase: 'base', doneRatio: 0, lastLogDaysAgo: null, materials: { 'nao-aberto': 5, aberto: 0, concluido: 0 }, history: [0, 0, 0, 0] },
+export const SEED_STUDENT_PROFILES: SeedStudentProfile[] = [
+  { id: 'ana', name: 'Ana Souza', course: 'Medicina', focusExamName: 'Fuvest', phase: 'aprofundamento', hoursPerDay: 5, doneRatio: 0.67, lastLogDaysAgo: 0, materials: { 'nao-aberto': 2, aberto: 2, concluido: 1 }, history: [72, 80, 64, 85] },
+  { id: 'bruno', name: 'Bruno Lima', course: 'Engenharia', focusExamName: 'Unicamp', phase: 'aprofundamento', hoursPerDay: 4, doneRatio: 1, lastLogDaysAgo: 0, checkin: { weekRating: 4, energy: 4, difficulty: 'Geometria espacial', messageToMentor: '' }, materials: { 'nao-aberto': 0, aberto: 1, concluido: 4 }, history: [90, 95, 88, 100] },
+  { id: 'carla', name: 'Carla Mendes', course: 'Direito', focusExamName: 'ENEM', phase: 'base', hoursPerDay: 2, doneRatio: 0.34, lastLogDaysAgo: 1, checkin: { weekRating: 2, energy: 2, difficulty: 'Conciliar com o trabalho', messageToMentor: 'Essa semana está corrida, vou tentar recuperar no sábado.' }, materials: { 'nao-aberto': 3, aberto: 1, concluido: 1 }, history: [70, 55, 48, 40] },
+  { id: 'diego', name: 'Diego Rocha', course: 'Arquitetura', focusExamName: 'Fuvest', phase: 'base', hoursPerDay: 3, doneRatio: 0, lastLogDaysAgo: 8, materials: { 'nao-aberto': 4, aberto: 0, concluido: 1 }, history: [60, 45, 20, 0] },
+  { id: 'elisa', name: 'Elisa Prado', course: 'Psicologia', focusExamName: 'UERJ', phase: 'reta-final', hoursPerDay: 6, doneRatio: 0.8, lastLogDaysAgo: 4, materials: { 'nao-aberto': 1, aberto: 2, concluido: 2 }, history: [85, 82, 90, 78] },
+  { id: 'felipe', name: 'Felipe Nunes', course: 'Medicina', focusExamName: 'Unicamp', phase: 'aprofundamento', hoursPerDay: 6, doneRatio: 0.9, lastLogDaysAgo: 0, checkin: { weekRating: 5, energy: 4, difficulty: '', messageToMentor: '' }, materials: { 'nao-aberto': 0, aberto: 0, concluido: 5 }, history: [88, 92, 95, 93] },
+  { id: 'gabriela', name: 'Gabriela Torres', course: 'Ciência da Computação', focusExamName: 'ENEM', phase: 'aprofundamento', hoursPerDay: 4, doneRatio: 1, lastLogDaysAgo: 1, materials: { 'nao-aberto': 1, aberto: 1, concluido: 3 }, history: [75, 80, 86, 90] },
+  { id: 'heitor', name: 'Heitor Campos', course: 'Odontologia', focusExamName: 'ENEM', phase: 'base', hoursPerDay: 3, doneRatio: 0, lastLogDaysAgo: null, materials: { 'nao-aberto': 5, aberto: 0, concluido: 0 }, history: [0, 0, 0, 0] },
 ]
 
-/** Gera a semana (metas + registros) de um aluno a partir do perfil. */
+/** Gera a semana atual (metas + registros) de um aluno a partir do perfil. */
 function buildWeek(p: SeedStudentProfile): { goals: WeeklyGoal[]; logs: GoalLog[] } {
+  if (p.id === 'ana') return { goals: SEED_GOALS, logs: SEED_LOGS }
   const t = weekdayIndex(todayISO())
   const goals = SEED_GOAL_LIST.map((g, i) => ({ ...g, id: `exemplo-${p.id}-meta-${i + 1}`, weekStart: WEEK }))
   const lastLog = p.lastLogDaysAgo === null ? null : ago(p.lastLogDaysAgo)
@@ -226,25 +229,15 @@ export const SEED_STUDENT_WEEKS: Record<string, { goals: WeeklyGoal[]; logs: Goa
   SEED_STUDENT_PROFILES.map((p) => [p.id, buildWeek(p)]),
 )
 
-export const SEED_MENTOR_STUDENTS: MentorStudent[] = SEED_STUDENT_PROFILES.map((p) => {
-  const { goals, logs } = SEED_STUDENT_WEEKS[p.id]
-  const t = weekdayIndex(todayISO())
-  const dueIds = new Set(goals.filter((g) => g.day !== null && g.day < t).map((g) => g.id))
-  return {
-    id: p.id,
-    name: p.name,
-    course: p.course,
-    focusExamName: p.focusExamName,
-    phase: p.phase,
-    goalsTotal: goals.length,
-    goalsDue: dueIds.size,
-    goalsDone: logs.length,
-    goalsDueDone: logs.filter((l) => dueIds.has(l.goalId)).length,
-    minutesStudied: logs.reduce((s, l) => s + (l.minutes ?? 0), 0),
-    minutesPlanned: goals.reduce((s, g) => s + g.estimatedMinutes, 0),
-    lastLogOn: p.lastLogDaysAgo === null ? null : ago(p.lastLogDaysAgo),
-    checkin: p.checkin ? { ...p.checkin, weekStart: WEEK, sentAt: ago(0) } : null,
-    materials: p.materials,
-    history: p.history.map((percent, i) => ({ weekStart: addDays(WEEK, -7 * (p.history.length - i)), percent })),
-  }
-})
+/**
+ * Metas de exemplo de uma semana: a atual vem do perfil; a anterior usa o
+ * mesmo modelo (para testar "duplicar semana anterior"); as outras, vazias.
+ */
+export function seedWeekGoals(studentId: string, weekStart: string): WeeklyGoal[] {
+  if (weekStart === WEEK) return SEED_STUDENT_WEEKS[studentId]?.goals ?? []
+  if (weekStart === addDays(WEEK, -7))
+    return SEED_GOAL_LIST.map((g, i) => ({ ...g, id: `exemplo-${studentId}-anterior-${i + 1}`, weekStart }))
+  return []
+}
+
+export const SEED_WEEK = WEEK
