@@ -34,6 +34,7 @@
 
 @media (min-width: 640px) {
   .dialog { width: min(30rem, calc(100% - 2 * var(--space-6))); margin: auto; }
+  .dialog--lg { width: min(44rem, calc(100% - 2 * var(--space-6))); }
   .dialog__box { border-radius: var(--radius-lg); padding: var(--space-8); }
   .dialog__footer > .btn { flex: 0 0 auto; }
 }

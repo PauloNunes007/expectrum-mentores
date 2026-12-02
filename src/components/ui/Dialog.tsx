@@ -11,13 +11,15 @@ interface DialogProps {
   children?: ReactNode
   /** Botões no rodapé. */
   footer?: ReactNode
+  /** lg: formulários longos (ex.: questão com enunciado). */
+  size?: 'md' | 'lg'
 }
 
 /**
  * Janela sobreposta acessível (usa o <dialog> nativo: prende o foco,
  * fecha com Esc). No celular abre de baixo para cima; no computador, centralizada.
  */
-export function Dialog({ open, onClose, title, description, children, footer }: DialogProps) {
+export function Dialog({ open, onClose, title, description, children, footer, size = 'md' }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const id = useId()
 
@@ -31,7 +33,7 @@ export function Dialog({ open, onClose, title, description, children, footer }: 
   return (
     <dialog
       ref={ref}
-      className="dialog"
+      className={size === 'lg' ? 'dialog dialog--lg' : 'dialog'}
       aria-labelledby={`${id}-titulo`}
       aria-describedby={description ? `${id}-descricao` : undefined}
       onCancel={(e) => {

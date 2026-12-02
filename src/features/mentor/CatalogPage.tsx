@@ -13,6 +13,7 @@ import { createSubject, createTopic, getCatalog, setCatalogArchived, setCatalogH
 import { AREA_LABEL, AREA_ORDER, groupByArea } from '../../data/catalog'
 import type { CatalogSubject, CatalogTopic, SubjectArea } from '../../data/types'
 import { useAsync } from '../../hooks/useAsync'
+import { ActivitiesNav } from './ActivitiesNav'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import './catalog.css'
 
@@ -36,6 +37,7 @@ export function CatalogPage() {
           </Button>
         }
       />
+      <ActivitiesNav />
 
       {state.status === 'loading' && (
         <div className="catalog" aria-busy="true">

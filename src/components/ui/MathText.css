@@ -1,0 +1,4 @@
+.math-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: var(--leading-normal); }
+.math-text .katex { font-size: 1.05em; }
+.math-text__block { display: block; overflow-x: auto; margin: var(--space-2) 0; }
+.math-text .katex-error { color: var(--color-danger); }

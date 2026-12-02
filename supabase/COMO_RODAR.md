@@ -12,6 +12,7 @@
 8. Repita com `migrations/0005_sem_ufrj.sql` (tira a UFRJ, que entra pelo ENEM; quem tinha marcado a UFRJ passa a ter o ENEM).
 9. Repita com `migrations/0006_catalogo.sql` (catálogo de matérias e assuntos do ENEM).
 10. Repita com `migrations/0007_listas.sql` (listas de questões, gabaritos, tentativas e correção automática).
+11. Repita com `migrations/0008_imagens_questoes.sql` (pasta segura para as imagens das questões).
 
 > **Importante:** rode cada arquivo novo **antes** de publicar a versão do site que depende dele.
 > Todos podem ser rodados mais de uma vez sem estragar nada.

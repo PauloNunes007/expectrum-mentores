@@ -50,8 +50,9 @@ create index if not exists questions_topic on public.questions (topic_id);
 create table if not exists public.answer_keys (
   question_id  uuid primary key references public.questions (id) on delete cascade,
   mentor_id    uuid not null references public.profiles (id) on delete cascade,
-  answer       text not null check (answer ~ '^[A-E]$'),            -- certo_errado usa C ou E
+  answer       text check (answer is null or answer ~ '^[A-E]$'),    -- certo_errado usa C ou E
   annulled     boolean not null default false,                       -- questão anulada: não conta
+  check (annulled or answer is not null),                            -- sem letra, só se anulada
   explanation  text check (explanation is null or char_length(explanation) <= 4000),
   updated_at   timestamptz not null default now()
 );
@@ -235,7 +236,9 @@ declare q record;
 begin
   select * into q from public.questions where id = new.question_id;
   if q.mentor_id is distinct from new.mentor_id then raise exception 'Gabarito de questão de outro mentor.'; end if;
-  if q.kind = 'certo_errado' and new.answer not in ('C', 'E') then
+  if new.answer is null then
+    null; -- anulada sem letra
+  elsif q.kind = 'certo_errado' and new.answer not in ('C', 'E') then
     raise exception 'Nos itens de certo ou errado, o gabarito é C ou E.';
   end if;
   if q.kind = 'multipla' and ascii(new.answer) - 64 > q.alt_count then

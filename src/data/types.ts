@@ -235,3 +235,68 @@ export interface CatalogSubject {
   archived: boolean
   topics: CatalogTopic[]
 }
+
+/* ---------- Listas de questões ---------- */
+
+export type QuestionKind = 'multipla' | 'certo_errado'
+
+export interface Alternative {
+  letter: string
+  text: string
+}
+
+/** Questão do banco do mentor. Tabela `questions` (o gabarito fica à parte). */
+export interface Question {
+  id: string
+  kind: QuestionKind
+  altCount: number
+  /** Enunciado (aceita fórmulas entre $...$). null = questão só com gabarito. */
+  statement: string | null
+  alternatives: Alternative[] | null
+  /** Caminhos no Storage; `imageUrls` traz os endereços temporários para mostrar. */
+  imagePaths: string[]
+  imageUrls: string[]
+  subjectId: string | null
+  topicId: string | null
+  difficulty: 1 | 2 | 3 | null
+  source: string | null
+  /** Observação mostrada também ao aluno. */
+  notes: string | null
+  origin: 'manual' | 'importada' | 'gabarito'
+  reviewStatus: 'a_conferir' | 'conferida'
+}
+
+/** Questão dentro de uma lista, com o gabarito (só o mentor recebe). */
+export interface ListQuestion extends Question {
+  label: string
+  position: number
+  answer: string | null
+  annulled: boolean
+}
+
+export interface ExerciseList {
+  id: string
+  title: string
+  subjectId: string | null
+  topicId: string | null
+  instructions: string
+  sourceMaterialId: string | null
+  sourceNote: string | null
+  createdAt: string
+  archived: boolean
+}
+
+/** Linha da página de listas do mentor. */
+export interface ListSummary extends ExerciseList {
+  questionCount: number
+  keyCount: number
+  assignedCount: number
+}
+
+export interface ListEditorData {
+  list: ExerciseList
+  questions: ListQuestion[]
+  /** Já foi respondida por algum aluno: as questões não podem mudar. */
+  locked: boolean
+  materials: Array<{ id: string; title: string; kind: 'pdf' | 'link'; url: string }>
+}

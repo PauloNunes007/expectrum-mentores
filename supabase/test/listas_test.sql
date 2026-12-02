@@ -127,6 +127,7 @@ select t.ok(true, 'mentor pode corrigir o texto do enunciado de questão respond
 -- Recorreção: o mentor descobre que o gabarito da Q2 era A
 update public.answer_keys set answer = 'A' where question_id = :Q2;
 select t.ok(t.cnt('select * from public.answer_key_log') = 1, 'mudança de gabarito fica no histórico');
+select t.blocked($$insert into public.answer_keys (question_id, mentor_id, answer) values ('aaaa0000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-00000000000a', null)$$, 'gabarito sem letra só se a questão for anulada');
 select t.ok(public.recorrect_question(:Q2) = 1, 'recorreção muda só o resultado que dependia do gabarito (modo completo)');
 select t.ok((select status from public.question_responses r join public.attempts a on a.id = r.attempt_id where a.number = 1 and r.question_id = :Q2) = 'certa', 'depois da recorreção, a Q2 marcada A vira certa');
 select t.ok((select recorrected_at from public.question_responses r join public.attempts a on a.id = r.attempt_id where a.number = 1 and r.question_id = :Q2) is not null, 'a resposta recorrigida fica marcada');

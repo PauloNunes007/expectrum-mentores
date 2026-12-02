@@ -22,6 +22,8 @@ import {
   UserRound,
   Users,
 } from 'lucide-react'
+import { LetterPicker } from '../../components/ui/LetterPicker'
+import { MathText } from '../../components/ui/MathText'
 import {
   Autocomplete,
   Badge,
@@ -73,6 +75,7 @@ const sections = [
   { id: 'vazio', title: 'Estado vazio' },
   { id: 'escolhas', title: 'Escolhas, carregamento e erro' },
   { id: 'navegacao', title: 'Navegação' },
+  { id: 'questoes', title: 'Questões e gabarito' },
 ]
 
 /** Renderiza o mesmo conteúdo no tema claro e no escuro, lado a lado. */
@@ -521,6 +524,27 @@ function NavigationDemo() {
 
 /* ---------- Página ---------- */
 
+function QuestionsDemo({ theme }: { theme: 'light' | 'dark' }) {
+  const [key, setKey] = useState<string | null>('B')
+  return (
+    <div className="sg-stack">
+      <div>
+        <p className="field__label">Gabarito (toque de novo para limpar)</p>
+        <LetterPicker letters={['A', 'B', 'C', 'D', 'E']} value={key} onChange={setKey} allowClear label={`Gabarito de exemplo (${theme})`} />
+      </div>
+      <div>
+        <p className="field__label">Resultado: marcou C, o certo era B</p>
+        <LetterPicker letters={['A', 'B', 'C', 'D', 'E']} value="C" onChange={() => {}} correct="B" size="sm" disabled label={`Resultado de exemplo (${theme})`} />
+      </div>
+      <div>
+        <p className="field__label">Certo ou errado</p>
+        <LetterPicker letters={['C', 'E']} value={null} onChange={() => {}} size="sm" label={`Certo ou errado de exemplo (${theme})`} />
+      </div>
+      <MathText text={'Para $N_2 + 3H_2 \\rightleftharpoons 2NH_3$, a constante é $$K_c = \\frac{[NH_3]^2}{[N_2][H_2]^3}$$'} />
+    </div>
+  )
+}
+
 export function StyleGuidePage() {
   return (
     <>
@@ -589,6 +613,9 @@ export function StyleGuidePage() {
         </Section>
         <Section id="navegacao" title="Navegação" intro="Clique nos itens para ver o estado ativo.">
           <BothThemes render={() => <NavigationDemo />} />
+        </Section>
+        <Section id="questoes" title="Questões e gabarito" intro="Letras A–E (ou C/E) para gabarito e respostas: setas do teclado mudam a escolha. Fórmulas entre cifrões viram notação matemática.">
+          <BothThemes render={(theme) => <QuestionsDemo theme={theme} />} />
         </Section>
       </main>
     </>

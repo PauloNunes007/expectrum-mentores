@@ -24,7 +24,8 @@
 }
 .tabs__tab svg { width: var(--icon-sm); height: var(--icon-sm); stroke-width: 1.75; }
 .tabs__tab:hover { color: var(--color-text); }
-.tabs__tab[aria-selected='true'] { color: var(--color-text); }
+.tabs__tab[aria-selected='true'],
+.tabs__tab[aria-current='page'] { color: var(--color-text); }
 
 .tabs__count {
   min-width: 1.25rem;
@@ -55,7 +56,8 @@
   margin-bottom: calc(var(--border-width) * -1);
   border-bottom: 2px solid transparent;
 }
-.tabs--underline .tabs__tab[aria-selected='true'] {
+.tabs--underline .tabs__tab[aria-selected='true'],
+.tabs--underline .tabs__tab[aria-current='page'] {
   border-bottom-color: var(--color-accent-strong);
 }
 
@@ -76,3 +78,7 @@
   background: var(--color-surface-raised);
   box-shadow: var(--shadow-sm);
 }
+
+/* Abas que são links (subnavegação entre páginas irmãs) */
+a.tabs__tab { text-decoration: none; }
+a.tabs__tab:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-sm); }

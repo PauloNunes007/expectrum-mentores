@@ -1,0 +1,23 @@
+.letters { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); }
+.letters__item {
+  display: inline-grid;
+  place-items: center;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
+}
+.letters--md .letters__item { width: var(--control-md); height: var(--control-md); font-size: var(--text-md); }
+.letters--sm .letters__item { width: var(--control-sm); height: var(--control-sm); font-size: var(--text-sm); }
+.letters__item:hover:not(:disabled) { border-color: var(--color-accent-strong); background: var(--color-surface-hover); }
+.letters__item:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+.letters__item[aria-checked='true'] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-text-on-primary); }
+.letters__item:disabled { cursor: not-allowed; opacity: 0.6; }
+/* Resultado: certa em verde, a marcada errada em vermelho (com texto/ícone ao lado na tela) */
+.letters__item[data-state='certa'] { background: var(--color-success-soft); border-color: var(--color-success-solid); color: var(--color-success); }
+.letters__item[data-state='errada'] { background: var(--color-danger-soft); border-color: var(--color-danger-solid); color: var(--color-danger); text-decoration: line-through; }
+.letters--result .letters__item:disabled { opacity: 1; cursor: default; }

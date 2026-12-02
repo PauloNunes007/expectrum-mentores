@@ -22,6 +22,20 @@ const env = Object.fromEntries(
 export const SUPABASE_URL = env.VITE_SUPABASE_URL
 const REF = new URL(SUPABASE_URL).hostname.split('.')[0]
 
+/** Chaves primárias (o PostgREST usa no upsert quando on_conflict não é informado). */
+const PRIMARY_KEYS = {
+  answer_keys: ['question_id'],
+  goal_logs: ['goal_id'],
+  mentor_settings: ['mentor_id'],
+  student_tracks: ['student_id'],
+  checkins: ['student_id', 'week_start'],
+  week_plans: ['student_id', 'week_start'],
+  announcement_reads: ['announcement_id', 'student_id'],
+  material_assignments: ['material_id', 'student_id'],
+  list_questions: ['list_id', 'question_id'],
+  question_responses: ['attempt_id', 'question_id'],
+}
+
 let seq = 0
 const uuid = () => `00000000-0000-4000-8000-${String(++seq).padStart(12, '0')}`
 
@@ -156,7 +170,7 @@ export async function mockSupabase(page, db, opts = {}) {
       const conflict = url.searchParams.get('on_conflict')?.split(',')
       const out = []
       for (const b of body) {
-        const keys = conflict ?? (b.id ? ['id'] : null)
+        const keys = conflict ?? PRIMARY_KEYS[name] ?? (b.id ? ['id'] : null)
         const existing = upsert && keys ? table.find((r) => keys.every((k) => r[k] === b[k])) : null
         if (existing) {
           if (!prefer.includes('ignore-duplicates')) Object.assign(existing, b)

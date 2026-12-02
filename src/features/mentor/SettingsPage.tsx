@@ -30,7 +30,7 @@ export function SettingsPage() {
             level={2}
           />
           <div className="student-spacer" />
-          <Link to="/mentor/catalogo" className="btn btn--secondary btn--md">
+          <Link to="/mentor/atividades/catalogo" className="btn btn--secondary btn--md">
             <Library aria-hidden="true" />
             Abrir o catálogo
             <ChevronRight aria-hidden="true" />

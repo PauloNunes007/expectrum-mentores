@@ -12,6 +12,7 @@ import { listLibrary, listMentorStudents, sendMaterial } from '../../data/api'
 import { formatShortDate } from '../../data/exams'
 import type { LibraryMaterial, MentorStudent } from '../../data/types'
 import { useAsync } from '../../hooks/useAsync'
+import { ActivitiesNav } from './ActivitiesNav'
 import { ExampleNotice } from '../aluno/ExampleNotice'
 import { NewMaterialDialog } from './NewMaterialDialog'
 import { StudentPicker } from './StudentPicker'
@@ -33,6 +34,7 @@ export function LibraryPage() {
           </Button>
         }
       />
+      <ActivitiesNav />
       {message && (
         <p className="builder-publish__msg builder-publish__msg--ok" role="status">
           {message}

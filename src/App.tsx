@@ -24,6 +24,8 @@ const StudentPage = page(() => import('./features/mentor/StudentPage'), 'Student
 const SettingsPage = page(() => import('./features/mentor/SettingsPage'), 'SettingsPage')
 const WeekBuilderPage = page(() => import('./features/mentor/WeekBuilderPage'), 'WeekBuilderPage')
 const LibraryPage = page(() => import('./features/mentor/LibraryPage'), 'LibraryPage')
+const ListsPage = page(() => import('./features/mentor/listas/ListsPage'), 'ListsPage')
+const ListEditorPage = page(() => import('./features/mentor/listas/ListEditorPage'), 'ListEditorPage')
 const CatalogPage = page(() => import('./features/mentor/CatalogPage'), 'CatalogPage')
 const MentorMuralPage = page(() => import('./features/mentor/MentorMuralPage'), 'MentorMuralPage')
 
@@ -50,9 +52,14 @@ export function App() {
         <Route index element={<DashboardPage />} />
         <Route path="alunos/:id" element={<StudentPage />} />
         <Route path="metas" element={<WeekBuilderPage />} />
-        <Route path="materiais" element={<LibraryPage />} />
+        <Route path="atividades" element={<ListsPage />} />
+        <Route path="atividades/listas/:id" element={<ListEditorPage />} />
+        <Route path="atividades/materiais" element={<LibraryPage />} />
+        <Route path="atividades/catalogo" element={<CatalogPage />} />
+        {/* endereços antigos continuam funcionando */}
+        <Route path="materiais" element={<Navigate to="/mentor/atividades/materiais" replace />} />
         <Route path="mural" element={<MentorMuralPage />} />
-        <Route path="catalogo" element={<CatalogPage />} />
+        <Route path="catalogo" element={<Navigate to="/mentor/atividades/catalogo" replace />} />
         <Route path="configuracoes" element={<SettingsPage />} />
       </Route>
 

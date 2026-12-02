@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 type State<T> = { status: 'loading' } | { status: 'error'; error: Error } | { status: 'success'; data: T }
 
@@ -10,10 +10,13 @@ type State<T> = { status: 'loading' } | { status: 'error'; error: Error } | { st
 export function useAsync<T>(load: () => Promise<T>, deps: unknown[] = []) {
   const [state, setState] = useState<State<T>>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
+  const silent = useRef(false)
 
   useEffect(() => {
     let active = true
-    setState({ status: 'loading' })
+    // "refresh" atualiza sem trocar a tela pelo carregamento (mantém o que já está visível).
+    if (!silent.current) setState({ status: 'loading' })
+    silent.current = false
     load().then(
       (data) => active && setState({ status: 'success', data }),
       (error: unknown) => active && setState({ status: 'error', error: error instanceof Error ? error : new Error(String(error)) }),
@@ -28,5 +31,11 @@ export function useAsync<T>(load: () => Promise<T>, deps: unknown[] = []) {
     setAttempt((n) => n + 1)
   }, [])
 
-  return { ...state, reload }
+  /** Recarrega em segundo plano, sem mostrar o estado de carregamento. */
+  const refresh = useCallback(() => {
+    silent.current = true
+    setAttempt((n) => n + 1)
+  }, [])
+
+  return { ...state, reload, refresh }
 }

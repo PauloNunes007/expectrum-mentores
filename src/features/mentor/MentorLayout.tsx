@@ -21,7 +21,10 @@ export const RADAR_EVENT = 'radar-atualizado'
  * Mesma base do aluno: barra lateral no computador, barras superior e inferior no celular.
  */
 /** Títulos da barra do celular para telas que não estão no menu. */
-const PAGE_TITLES: Record<string, string> = { '/mentor/catalogo': 'Matérias e assuntos' }
+const PAGE_TITLES: Record<string, string> = {
+  '/mentor/atividades/materiais': 'Materiais',
+  '/mentor/atividades/catalogo': 'Matérias e assuntos',
+}
 
 export function MentorLayout() {
   const { pathname } = useLocation()
@@ -45,7 +48,9 @@ export function MentorLayout() {
   const items = mentorNav(attention)
   const title = pathname.startsWith('/mentor/alunos/')
     ? 'Aluno'
-    : (items.find((i) => i.to === pathname)?.label ?? PAGE_TITLES[pathname] ?? 'Painel')
+    : pathname.startsWith('/mentor/atividades/listas/')
+      ? 'Lista'
+      : (items.find((i) => i.to === pathname)?.label ?? PAGE_TITLES[pathname] ?? 'Painel')
 
   return (
     <div className="student-shell">
