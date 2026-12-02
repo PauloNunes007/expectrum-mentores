@@ -138,7 +138,7 @@ Tabelas sugeridas, ajuste se necessário e explique o motivo.
 - `src/data/goals.ts`, `radar.ts`, `exams.ts`, `phases.ts`, `catalog.ts`: cálculos sem acesso a dados. Testes automáticos ao lado (`*.test.ts`, rodar com `npm test`).
 - `src/features/aluno` e `src/features/mentor`: as telas.
 - `supabase/migrations`: roteiros do banco, rodados à mão no SQL Editor, em ordem. `supabase/COMO_RODAR.md` tem o passo a passo.
-- `supabase/test`: testes das regras de segurança num PostgreSQL local (`./supabase/test/rodar_teste.sh`). Hoje são 101 situações, todas passando. **Rode depois de qualquer mudança no banco.**
+- `supabase/test`: testes das regras de segurança num PostgreSQL local (`./supabase/test/rodar_teste.sh`). Hoje são 173 situações, todas passando. **Rode depois de qualquer mudança no banco.**
 - `capturas/`: capturas de tela de cada etapa (uma pasta por fase).
 - `tests/visual/`: conferência visual com Playwright **sem** depender do Supabase real: `mock-supabase.mjs` imita o banco no navegador de teste com dados de teste. Útil para ver telas novas antes de o Paulo rodar a migração. Ex.: `npm run dev` e depois `node tests/visual/catalogo.mjs capturas/fase-0`.
 - `docs/ESPECIFICACAO_PRODUTO.md`: visão oficial do produto (do Paulo). `docs/PLANO_EVOLUCAO.md`: auditoria e plano por fases aprovado.
@@ -174,7 +174,7 @@ Tabelas sugeridas, ajuste se necessário e explique o motivo.
 
 ## Pendências
 
-1. **Migrações a rodar no SQL Editor:** `0005_sem_ufrj.sql` e `0006_catalogo.sql` (a 0004 já parece rodada: a pasta "materiais" existe). **O código desta branch já lê `subject_id`/`topic_id` das metas: rode a 0006 antes de publicar na `main`.** Dá para conferir se uma tabela existe consultando a API REST com a chave pública: tabela inexistente responde `PGRST205`; existente sem login responde `permission denied`.
+1. **Migrações a rodar no SQL Editor:** `0005_sem_ufrj.sql`, `0006_catalogo.sql` e `0007_listas.sql` (a 0004 já parece rodada: a pasta "materiais" existe). **O código desta branch já lê `subject_id`/`topic_id` das metas: rode a 0006 antes de publicar na `main`.** Dá para conferir se uma tabela existe consultando a API REST com a chave pública: tabela inexistente responde `PGRST205`; existente sem login responde `permission denied`.
 2. **Datas das provas:** a tabela `exam_stages` está vazia. O Paulo cadastra pelo painel a partir dos editais. Nunca inventar datas.
 3. **Confirmação de e-mail está DESLIGADA** no Supabase (foi desligada para testes). Religar antes de convidar alunos reais (Authentication → Sign In / Providers → Email → Confirm email). O e-mail gratuito do Supabase envia poucas mensagens por hora; para volume, configurar SMTP gratuito.
 4. **Contas de teste** no Supabase: "Teste Mentor (Claude)" (`teste.mentor.claude@example.com`) e "Teste Aluno (Claude)" (`teste.aluno.claude@example.com`). As senhas estão com o Paulo (não ficam no GitHub). A conta "Paulo" (aluno) também pertence ao mentor de teste. Podem ser apagadas em Authentication → Users quando o Paulo criar a conta real de mentor.
@@ -184,7 +184,12 @@ Tabelas sugeridas, ajuste se necessário e explique o motivo.
 Plano completo em `docs/PLANO_EVOLUCAO.md` (fases 0 a 5, etapas pequenas). Especificação em `docs/ESPECIFICACAO_PRODUTO.md`.
 
 - **Fase 0 (preparação): concluída.** `api.ts` virou pasta; Recharts e Vitest instalados; telas carregadas por demanda; UFRJ removida; catálogo de matérias e assuntos (tela `/mentor/catalogo`, ligada em Ajustes) e metas ligadas ao catálogo.
-- **Próxima: Fase 1 (núcleo pedagógico).** Começa pela 1.1: banco das listas (questões, gabaritos em tabela que o aluno não lê, listas, atribuições, tentativas e respostas), com a correção feita no banco (`submit_attempt`).
+- **Fase 1 (núcleo pedagógico): em andamento.**
+  - 1.1 feita: migração `0007_listas.sql`. Tabelas questions, answer_keys (o aluno não lê), answer_key_log, exercise_lists, list_questions, list_assignments, attempts, question_responses.
+  - Tentativas e respostas só nascem pela função `submit_attempt` (corrige no banco; modo rápido = aluno diz quais errou; completo = alternativas).
+  - O aluno só lê as respostas quando `attempt_result_visible` deixa e só grava os campos de revisão (motivo, confiança, observação, pedir ajuda).
+  - `recorrect_question` recorrige depois de mudança de gabarito (fica no `answer_key_log`).
+  - Lista respondida não troca de questões; atribuição não é apagada, é cancelada; lista ligada a meta conclui a meta.
 
 ## Como trabalhar nas próximas etapas
 
