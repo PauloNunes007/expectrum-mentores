@@ -102,3 +102,44 @@ export interface Checkin {
   messageToMentor: string
   sentAt: string
 }
+
+/* ---------- Materiais ---------- */
+
+export type MaterialStatus = 'nao-aberto' | 'aberto' | 'concluido'
+
+/** Material da biblioteca do mentor. Tabela `materials`. */
+export interface Material {
+  id: string
+  title: string
+  subject: string
+  kind: 'pdf' | 'link'
+  url: string
+  /** Tamanho do PDF em KB (só para PDFs). */
+  sizeKb?: number
+  /** Recado curto do mentor sobre o material. */
+  note?: string
+}
+
+/** Envio de um material para o aluno. Tabela `material_assignments`. */
+export interface MaterialAssignment {
+  material: Material
+  sentOn: string
+  status: MaterialStatus
+  /** Data em que mudou para o status atual. */
+  statusOn?: string
+}
+
+/* ---------- Mural ---------- */
+
+/** Aviso do mural. Tabela `announcements`. */
+export interface Announcement {
+  id: string
+  /** aviso: escrito pelo mentor. planejamento: gerado quando o mentor altera metas. */
+  kind: 'aviso' | 'planejamento'
+  /** todos: para todos os alunos do mentor. voce: só para este aluno. */
+  audience: 'todos' | 'voce'
+  title: string
+  body: string
+  publishedOn: string
+  read: boolean
+}

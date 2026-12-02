@@ -6,7 +6,7 @@
  * parecerem datas oficiais. As datas reais virão da tabela `exams`,
  * preenchida a partir dos editais.
  */
-import type { Exam, GoalLog, Phase, WeeklyGoal } from './types'
+import type { Announcement, Exam, GoalLog, Material, MaterialStatus, Phase, WeeklyGoal } from './types'
 import { addDays, startOfWeek, todayISO, weekdayIndex } from './goals'
 
 function daysFromToday(days: number) {
@@ -107,3 +107,69 @@ function seedLogs(): GoalLog[] {
   }))
 }
 export const SEED_LOGS: GoalLog[] = seedLogs()
+
+/* ---------- Materiais (EXEMPLO) ----------
+   Os links apontam para example.com, um endereço reservado para exemplos. */
+const ago = (days: number) => addDays(todayISO(), -days)
+
+export const SEED_MATERIALS: Array<{ material: Material; sentOn: string; status: MaterialStatus; statusOn?: string }> = [
+  {
+    material: { id: 'exemplo-mat-1', title: 'Lista de funções: nível ENEM', subject: 'Matemática', kind: 'pdf', url: 'https://example.com/lista-funcoes.pdf', sizeKb: 2400, note: 'Faça antes da meta de quinta.' },
+    sentOn: ago(1),
+    status: 'nao-aberto',
+  },
+  {
+    material: { id: 'exemplo-mat-2', title: 'Resumo de termologia', subject: 'Física', kind: 'link', url: 'https://example.com/resumo-termologia' },
+    sentOn: ago(2),
+    status: 'nao-aberto',
+  },
+  {
+    material: { id: 'exemplo-mat-3', title: 'Modelo de redação: estrutura dissertativa', subject: 'Redação', kind: 'pdf', url: 'https://example.com/modelo-redacao.pdf', sizeKb: 860 },
+    sentOn: ago(4),
+    status: 'aberto',
+    statusOn: ago(3),
+  },
+  {
+    material: { id: 'exemplo-mat-4', title: 'Mapa mental de citologia', subject: 'Biologia', kind: 'link', url: 'https://example.com/mapa-citologia', note: 'Use para revisar antes das 20 questões.' },
+    sentOn: ago(6),
+    status: 'aberto',
+    statusOn: ago(5),
+  },
+  {
+    material: { id: 'exemplo-mat-5', title: 'Cronologia do Brasil Colônia', subject: 'História', kind: 'pdf', url: 'https://example.com/brasil-colonia.pdf', sizeKb: 1250 },
+    sentOn: ago(9),
+    status: 'concluido',
+    statusOn: ago(7),
+  },
+]
+
+/* ---------- Mural (EXEMPLO) ---------- */
+export const SEED_ANNOUNCEMENTS: Announcement[] = [
+  {
+    id: 'exemplo-aviso-1',
+    kind: 'planejamento',
+    audience: 'voce',
+    title: 'Suas metas da semana foram ajustadas',
+    body: 'Troquei a meta de Química de quarta para 40 questões com tema livre. O tempo estimado continua o mesmo.',
+    publishedOn: ago(1),
+    read: false,
+  },
+  {
+    id: 'exemplo-aviso-2',
+    kind: 'aviso',
+    audience: 'todos',
+    title: 'Conversa de dúvidas na sexta',
+    body: 'Nesta sexta teremos uma conversa em grupo para tirar dúvidas de exatas. Anote as suas durante a semana.',
+    publishedOn: ago(2),
+    read: false,
+  },
+  {
+    id: 'exemplo-aviso-3',
+    kind: 'aviso',
+    audience: 'todos',
+    title: 'Boas-vindas à plataforma',
+    body: 'Aqui você encontra suas metas, materiais e avisos. Marque o que fizer ao longo do dia: isso me ajuda a ajustar o seu plano.',
+    publishedOn: ago(8),
+    read: true,
+  },
+]

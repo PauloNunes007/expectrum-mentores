@@ -1,7 +1,9 @@
-import { Outlet, useLocation } from 'react-router-dom'
+import { Link, Outlet, useLocation } from 'react-router-dom'
+import { Bell } from 'lucide-react'
 import { BottomNav, Brand, Sidebar, TopBar, UserChip } from '../../components/nav'
 import { getCurrentUser } from '../../data/api'
-import { studentNav } from './nav'
+import { sidebarNav, studentNav } from './nav'
+import { useUnreadCount } from './useUnreadCount'
 import './student.css'
 
 /**
@@ -11,7 +13,8 @@ import './student.css'
  */
 export function StudentLayout() {
   const { pathname } = useLocation()
-  const extraTitles: Record<string, string> = { '/aluno/trilha': 'Sua trilha' }
+  const unread = useUnreadCount()
+  const extraTitles: Record<string, string> = { '/aluno/trilha': 'Sua trilha', '/aluno/mural': 'Mural' }
   const title = studentNav.find((i) => i.to === pathname)?.label ?? extraTitles[pathname] ?? 'Início'
   const user = getCurrentUser()
 
@@ -20,9 +23,19 @@ export function StudentLayout() {
       <a href="#conteudo" className="skip-link">
         Pular para o conteúdo
       </a>
-      <Sidebar items={studentNav} className="student-shell__sidebar" footer={<UserChip name={user.name} role={user.role} />} />
+      <Sidebar items={sidebarNav(unread)} className="student-shell__sidebar" footer={<UserChip name={user.name} role={user.role} />} />
       <div className="student-shell__main">
-        <TopBar title={title} leading={<Brand compact />} className="student-shell__topbar" />
+        <TopBar
+          title={title}
+          leading={<Brand compact />}
+          className="student-shell__topbar"
+          actions={
+            <Link to="/aluno/mural" className="bell" aria-label={unread ? `Mural de avisos, ${unread} não lidos` : 'Mural de avisos'}>
+              <Bell aria-hidden="true" />
+              {unread > 0 && <span className="bell__count tabular">{unread}</span>}
+            </Link>
+          }
+        />
         <main id="conteudo" className="student-page">
           <Outlet />
         </main>

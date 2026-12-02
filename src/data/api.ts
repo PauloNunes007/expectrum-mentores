@@ -5,8 +5,9 @@
  * navegador. Quando o Supabase estiver pronto, só ESTE arquivo muda:
  * as telas continuam iguais.
  */
-import { SEED_EXAMS, SEED_GOALS, SEED_LOGS, SEED_MENTOR_NAME, SEED_ORIENTATION, SEED_PHASE, SEED_STUDENT_NAME } from './seed'
-import type { Checkin, Exam, GoalLog, StudentHome, StudentTrack, WeekOrientation, WeekPlan } from './types'
+import { SEED_ANNOUNCEMENTS, SEED_EXAMS, SEED_GOALS, SEED_LOGS, SEED_MATERIALS, SEED_MENTOR_NAME, SEED_ORIENTATION, SEED_PHASE, SEED_STUDENT_NAME } from './seed'
+import { todayISO } from './goals'
+import type { Announcement, Checkin, Exam, GoalLog, MaterialAssignment, MaterialStatus, StudentHome, StudentTrack, WeekOrientation, WeekPlan } from './types'
 
 /** Indica para as telas que os dados ainda são de exemplo. */
 export const USING_EXAMPLE_DATA = true
@@ -133,4 +134,59 @@ export async function saveCheckin(checkin: Checkin): Promise<void> {
   } catch {
     throw new Error('Não foi possível salvar o check-in neste navegador.')
   }
+}
+
+/* ---------- Materiais ---------- */
+
+const MATERIALS_KEY = 'exemplo:materiais'
+
+function readJSON<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key)
+    return raw ? (JSON.parse(raw) as T) : fallback
+  } catch {
+    return fallback
+  }
+}
+
+function writeJSON(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    throw new Error('Não foi possível salvar neste navegador.')
+  }
+}
+
+export async function listMaterials(): Promise<MaterialAssignment[]> {
+  await wait()
+  const stored = readJSON<Record<string, { status: MaterialStatus; statusOn?: string }>>(MATERIALS_KEY, {})
+  return SEED_MATERIALS.map((m) => ({ ...m, ...(stored[m.material.id] ?? {}) }))
+}
+
+export async function setMaterialStatus(materialId: string, status: MaterialStatus): Promise<void> {
+  await wait(150)
+  const stored = readJSON<Record<string, { status: MaterialStatus; statusOn?: string }>>(MATERIALS_KEY, {})
+  stored[materialId] = { status, statusOn: todayISO() }
+  writeJSON(MATERIALS_KEY, stored)
+}
+
+/* ---------- Mural ---------- */
+
+const READ_KEY = 'exemplo:avisos-lidos'
+/** Avisa outras partes da tela (ex.: o sino) que a contagem de não lidos mudou. */
+export const MURAL_EVENT = 'mural-atualizado'
+
+export async function listAnnouncements(): Promise<Announcement[]> {
+  await wait(200)
+  const read = new Set(readJSON<string[]>(READ_KEY, []))
+  return SEED_ANNOUNCEMENTS.map((a) => ({ ...a, read: a.read || read.has(a.id) })).sort((a, b) =>
+    b.publishedOn.localeCompare(a.publishedOn),
+  )
+}
+
+export async function markAnnouncementsRead(ids: string[]): Promise<void> {
+  const read = new Set(readJSON<string[]>(READ_KEY, []))
+  ids.forEach((id) => read.add(id))
+  writeJSON(READ_KEY, [...read])
+  window.dispatchEvent(new Event(MURAL_EVENT))
 }

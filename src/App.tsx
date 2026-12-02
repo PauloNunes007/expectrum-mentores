@@ -4,9 +4,10 @@ import { StudentLayout } from './features/aluno/StudentLayout'
 import { HomePage } from './features/aluno/HomePage'
 import { TrackPage } from './features/aluno/TrackPage'
 import { ProfilePage } from './features/aluno/ProfilePage'
-import { ComingSoonPage } from './features/aluno/ComingSoonPage'
 import { GoalsPage } from './features/aluno/GoalsPage'
 import { CheckinPage } from './features/aluno/CheckinPage'
+import { MaterialsPage } from './features/aluno/MaterialsPage'
+import { MuralPage } from './features/aluno/MuralPage'
 import { TrackOverviewPage } from './features/aluno/TrackOverviewPage'
 
 /** Rotas do site. */
@@ -20,7 +21,8 @@ export function App() {
       <Route path="/aluno" element={<StudentLayout />}>
         <Route index element={<HomePage />} />
         <Route path="metas" element={<GoalsPage />} />
-        <Route path="materiais" element={<ComingSoonPage title="Materiais" />} />
+        <Route path="materiais" element={<MaterialsPage />} />
+        <Route path="mural" element={<MuralPage />} />
         <Route path="checkin" element={<CheckinPage />} />
         <Route path="trilha" element={<TrackOverviewPage />} />
         <Route path="perfil" element={<ProfilePage />} />

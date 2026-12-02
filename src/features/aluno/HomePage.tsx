@@ -10,9 +10,9 @@
  *  4. Sua semana: horas, consistência e check-in.
  */
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Check, ClipboardCheck, Coffee, Flag, Map, MessageSquareQuote, PlayCircle, Sparkles } from 'lucide-react'
+import { ArrowRight, Check, ClipboardCheck, Coffee, Flag, Map, Megaphone, MessageSquareQuote, PlayCircle, Sparkles } from 'lucide-react'
 import { Badge, Button, Card, EmptyState, ErrorState, ProgressBar, ProgressRing, Skeleton } from '../../components/ui'
-import { getCheckin, getStudentHome, getWeekOrientation, getWeekPlan, listExams } from '../../data/api'
+import { getCheckin, getStudentHome, getWeekOrientation, getWeekPlan, listAnnouncements, listExams } from '../../data/api'
 import { daysUntil, formatShortDate, nextStage } from '../../data/exams'
 import {
   activeWeekdays,
@@ -24,7 +24,7 @@ import {
   weekdayIndex,
 } from '../../data/goals'
 import { PHASES } from '../../data/phases'
-import type { Checkin, Exam, StudentHome, WeekOrientation, WeekPlan } from '../../data/types'
+import type { Announcement, Checkin, Exam, StudentHome, WeekOrientation, WeekPlan } from '../../data/types'
 import { useAsync } from '../../hooks/useAsync'
 import { ExampleNotice } from './ExampleNotice'
 import { GoalItem } from './GoalItem'
@@ -37,15 +37,15 @@ const todayLong = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'nume
 export function HomePage() {
   const week = startOfWeek()
   const state = useAsync(() =>
-    Promise.all([getStudentHome(), listExams(), getWeekPlan(week), getWeekOrientation(), getCheckin(week)]),
+    Promise.all([getStudentHome(), listExams(), getWeekPlan(week), getWeekOrientation(), getCheckin(week), listAnnouncements()]),
   )
 
   if (state.status === 'loading') return <HomeSkeleton />
   if (state.status === 'error') return <ErrorState onRetry={state.reload} />
 
-  const [home, exams, plan, orientation, checkin] = state.data
+  const [home, exams, plan, orientation, checkin, announcements] = state.data
   if (!home.track) return <Welcome name={home.studentName} />
-  return <Dashboard home={home} exams={exams} plan={plan} orientation={orientation} checkin={checkin} />
+  return <Dashboard home={home} exams={exams} plan={plan} orientation={orientation} checkin={checkin} announcements={announcements} />
 }
 
 /* =========================================================
@@ -57,7 +57,9 @@ function Dashboard({
   plan,
   orientation,
   checkin,
+  announcements,
 }: {
+  announcements: Announcement[]
   home: StudentHome
   exams: Exam[]
   plan: WeekPlan
@@ -99,6 +101,7 @@ function Dashboard({
     { label: 'Enviar seu primeiro check-in', done: checkin !== null, to: '/aluno/checkin' },
   ]
   const stepsDone = steps.filter((s) => s.done).length
+  const unreadCount = announcements.filter((a) => !a.read).length
 
   return (
     <div className="home2">
@@ -160,6 +163,7 @@ function Dashboard({
       </section>
 
       <div className="home2__grid">
+        <div className="home2__main">
         {/* 2. Hoje */}
         <Card as="section" className="today" aria-labelledby="hoje">
           <header className="home2__section-head">
@@ -199,6 +203,67 @@ function Dashboard({
           )}
         </Card>
 
+        {/* 4. Sua semana */}
+        <Card as="section" variant="tint" className="week-band" aria-labelledby="sua-semana">
+          <h2 id="sua-semana" className="sr-only">
+            Sua semana
+          </h2>
+          <div className="week-band__item">
+            <p className="week-band__label">Horas de estudo na semana</p>
+            <p className="week-band__value tabular">
+              {formatMinutes(studied)} <span>de {formatMinutes(planned)} previstas</span>
+            </p>
+            <ProgressBar label="Horas de estudo" hideLabel value={studied} max={planned || 1} size="sm" />
+          </div>
+
+          <div className="week-band__item">
+            <p className="week-band__label">Consistência</p>
+            <p className="week-band__value tabular">
+              {streak} <span>{streak === 1 ? 'dia seguido' : 'dias seguidos'}</span>
+            </p>
+            <ol className="consistency" aria-label="Dias com estudo registrado nesta semana">
+              {DAY_SHORT.map((d, i) => {
+                const on = activeDays.has(i)
+                const isToday = i === todayIndex
+                return (
+                  <li
+                    key={d}
+                    className={`consistency__day${on ? ' consistency__day--on' : ''}${isToday ? ' consistency__day--today' : ''}`}
+                    aria-label={`${d}: ${on ? 'estudou' : i > todayIndex ? 'ainda não chegou' : 'sem registro'}`}
+                  >
+                    {on ? <Check aria-hidden="true" /> : d[0]}
+                  </li>
+                )
+              })}
+            </ol>
+            <p className="week-band__hint">{encouragement(streak, activeDays.size)}</p>
+          </div>
+
+          <div className="week-band__item week-band__item--checkin">
+            <p className="week-band__label">Check-in da semana</p>
+            <div className="week-band__checkin-row">
+              {checkin ? (
+                <>
+                  <p className="week-band__value">
+                    Enviado <Badge tone="success" icon={<Check aria-hidden="true" />}>Seu mentor vai ler</Badge>
+                  </p>
+                  <Button variant="ghost" size="sm" onClick={() => navigate('/aluno/checkin')}>
+                    Ver ou editar
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <p className="week-band__hint">4 perguntas rápidas. Seu mentor lê antes de montar a próxima semana.</p>
+                  <Button variant="secondary" iconLeft={<ClipboardCheck />} onClick={() => navigate('/aluno/checkin')}>
+                    Fazer check-in
+                  </Button>
+                </>
+              )}
+            </div>
+          </div>
+        </Card>
+        </div>
+
         <div className="home2__side">
           {/* 3a. Orientação do mentor */}
           {orientation && (
@@ -221,7 +286,31 @@ function Dashboard({
             </section>
           )}
 
-          {/* 3b. Comece por aqui */}
+          {/* 3b. Mural: os dois avisos mais recentes */}
+          {announcements.length > 0 && (
+            <Card as="section" padding="md" className="mural-peek" aria-labelledby="mural-peek">
+              <header className="home2__section-head mural-peek__head">
+                <h2 id="mural-peek" className="home2__h2 mural-peek__title">
+                  <Megaphone className="start__spark" aria-hidden="true" />
+                  Mural
+                  {unreadCount > 0 && <span className="mural-peek__count">{unreadCount} novo{unreadCount > 1 ? 's' : ''}</span>}
+                </h2>
+                <Link to="/aluno/mural" className="home2__more">
+                  Ver tudo <ArrowRight aria-hidden="true" />
+                </Link>
+              </header>
+              <ul className="mural-peek__list">
+                {announcements.slice(0, 2).map((a) => (
+                  <li key={a.id} className={a.read ? 'mural-peek__item' : 'mural-peek__item mural-peek__item--new'}>
+                    <span className="mural-peek__date">{formatShortDate(a.publishedOn)}</span>
+                    <span className="mural-peek__text">{a.title}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+
+          {/* 3c. Comece por aqui */}
           {stepsDone < steps.length && (
             <Card as="section" className="start" aria-labelledby="comece">
               <header className="home2__section-head">
@@ -256,64 +345,6 @@ function Dashboard({
           )}
         </div>
       </div>
-
-      {/* 4. Sua semana */}
-      <Card as="section" variant="tint" className="week-band" aria-labelledby="sua-semana">
-        <h2 id="sua-semana" className="sr-only">
-          Sua semana
-        </h2>
-        <div className="week-band__item">
-          <p className="week-band__label">Horas de estudo na semana</p>
-          <p className="week-band__value tabular">
-            {formatMinutes(studied)} <span>de {formatMinutes(planned)} previstas</span>
-          </p>
-          <ProgressBar label="Horas de estudo" hideLabel value={studied} max={planned || 1} size="sm" />
-        </div>
-
-        <div className="week-band__item">
-          <p className="week-band__label">Consistência</p>
-          <p className="week-band__value tabular">
-            {streak} <span>{streak === 1 ? 'dia seguido' : 'dias seguidos'}</span>
-          </p>
-          <ol className="consistency" aria-label="Dias com estudo registrado nesta semana">
-            {DAY_SHORT.map((d, i) => {
-              const on = activeDays.has(i)
-              const isToday = i === todayIndex
-              return (
-                <li
-                  key={d}
-                  className={`consistency__day${on ? ' consistency__day--on' : ''}${isToday ? ' consistency__day--today' : ''}`}
-                  aria-label={`${d}: ${on ? 'estudou' : i > todayIndex ? 'ainda não chegou' : 'sem registro'}`}
-                >
-                  {on ? <Check aria-hidden="true" /> : d[0]}
-                </li>
-              )
-            })}
-          </ol>
-          <p className="week-band__hint">{encouragement(streak, activeDays.size)}</p>
-        </div>
-
-        <div className="week-band__item">
-          <p className="week-band__label">Check-in da semana</p>
-          {checkin ? (
-            <>
-              <p className="week-band__value">
-                Enviado <Badge tone="success" icon={<Check aria-hidden="true" />}>Seu mentor vai ler</Badge>
-              </p>
-              <Button variant="ghost" size="sm" onClick={() => navigate('/aluno/checkin')}>
-                Ver ou editar
-              </Button>
-            </>
-          ) : (
-            <>
-              <p className="week-band__hint week-band__hint--top">4 perguntas rápidas. Seu mentor lê antes de montar a próxima semana.</p>
-              <Button variant="secondary" iconLeft={<ClipboardCheck />} onClick={() => navigate('/aluno/checkin')}>
-                Fazer check-in
-              </Button>
-            </>
-          )}
-        </div>
-      </Card>
 
       <p className="sr-only" aria-live="polite">
         {actions.message}
