@@ -177,6 +177,9 @@ export function InvitePage() {
     })
   }, [code])
 
+  // Aluno já vinculado (ex.: acabou de criar a conta por este convite): vai direto para a área dele.
+  if (!loading && session && profile?.role === 'aluno' && profile.mentor_id) return <Navigate to="/aluno" replace />
+
   const who = info && typeof info === 'object' ? info.brand_name || info.mentor_name : ''
   const aside =
     info && typeof info === 'object' ? (
@@ -208,13 +211,11 @@ export function InvitePage() {
 
   // Já conectado
   if (session && profile) {
-    if (profile.role === 'mentor' || profile.mentor_id)
+    if (profile.role === 'mentor')
       return (
         <AuthLayout title="Você já está conectado" aside={aside}>
           <Alert tone="info">
-            {profile.role === 'mentor'
-              ? 'Convites são para alunos. Saia da sua conta de mentor para usar este link.'
-              : 'Sua conta já está vinculada a um mentor.'}
+            Convites são para alunos. Saia da sua conta de mentor para usar este link.
           </Alert>
           <Button variant="secondary" iconLeft={<LogOut />} onClick={() => signOut()}>
             Sair da conta
