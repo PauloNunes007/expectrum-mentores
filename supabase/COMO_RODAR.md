@@ -12,8 +12,8 @@
 ## 1b. Configurar os endereços do login (uma vez só)
 
 Em **Authentication → URL Configuration**:
-- **Site URL:** o endereço do site no Netlify (ex.: `https://nome-do-site.netlify.app`).
-- **Redirect URLs:** adicione `https://nome-do-site.netlify.app/**` e `http://localhost:5173/**`.
+- **Site URL:** `https://expectrum.netlify.app`
+- **Redirect URLs:** clique em **Add URL** e adicione `https://expectrum.netlify.app/**` e depois `http://localhost:5173/**`.
 
 Sem isso, os links de confirmação de e-mail e de nova senha não voltam para o site.
 
